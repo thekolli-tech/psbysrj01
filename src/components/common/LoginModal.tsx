@@ -789,7 +789,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
       setDeliveryFailureReason(null);
       const msgId = (result.data?.messageId as string) || null;
       setOtpMessageId(msgId);
-      showToast('Automated verification call dispatched...');
+      showToast('WhatsApp verification code dispatched...');
       setTimeout(() => otpRefs.current[0]?.focus(), 100);
 
       // Active status polling: queries /api/auth/phone-otp-status every 3.5 seconds
@@ -1061,7 +1061,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
                   ? 'Reset Password'
                   : mode === 'REGISTER'
                   ? regStep === 'OTP'
-                    ? (regOtpChannel === 'email' ? 'Email Address Verification' : 'Phone Call Verification')
+                    ? (regOtpChannel === 'email' ? 'Email Address Verification' : 'WhatsApp Verification')
                     : 'Create Account'
                   : 'Portal Sign In'}
               </h3>
@@ -1073,7 +1073,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
                   : mode === 'REGISTER' && regStep === 'OTP'
                   ? (regOtpChannel === 'email'
                       ? 'Enter the 6-digit verification code sent to your email'
-                      : 'Answer the incoming call on your phone to hear the 6-digit code')
+                      : 'Enter the 6-digit verification code sent to your WhatsApp')
                   : 'Live server database authentication'}
               </p>
             </div>
@@ -1729,7 +1729,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
                       ) : (
                         <>
                           <PhoneIncoming className="w-3.5 h-3.5 text-emerald-600 animate-pulse" />
-                          <span>Verification Call Active</span>
+                          <span>WhatsApp Verification Active</span>
                         </>
                       )}
                     </div>
@@ -1777,21 +1777,21 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
                         <span className="absolute w-24 h-24 rounded-full bg-emerald-400/20 animate-ping pointer-events-none" />
                         <span className="absolute w-20 h-20 rounded-full bg-emerald-500/25 animate-pulse pointer-events-none" />
                         <div className="relative w-16 h-16 rounded-full bg-gradient-to-tr from-emerald-600 to-emerald-500 text-white flex items-center justify-center shadow-lg shadow-emerald-600/30 ring-4 ring-emerald-100">
-                          <PhoneIncoming className="w-8 h-8 animate-bounce" />
+                          <MessageSquare className="w-8 h-8 animate-bounce" />
                         </div>
                       </div>
 
                       <div className="space-y-1">
                         <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
                           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                          <span>Automated Verification Call Dispatched</span>
+                          <span>WhatsApp Verification Code Dispatched</span>
                         </div>
 
                         <h4 className="text-sm font-bold text-slate-900 tracking-tight">
-                          Please Answer the Incoming Call
+                          Check Your WhatsApp
                         </h4>
                         <p className="text-xs text-slate-600 max-w-xs mx-auto leading-relaxed">
-                          Your phone <strong className="font-mono text-slate-900 bg-white px-1.5 py-0.5 rounded border border-slate-200">{verifiedPhone}</strong> is ringing with an automated call. Answer it to hear your 6-digit OTP code.
+                          A 6-digit verification code has been sent to <strong className="font-mono text-slate-900 bg-white px-1.5 py-0.5 rounded border border-slate-200">{verifiedPhone}</strong> on WhatsApp. Enter it below to verify.
                         </p>
                       </div>
 
@@ -1810,13 +1810,13 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
                   {/* Expired Code Warning */}
                   {otpExpiryCountdown <= 0 && (
                     <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs text-center font-medium">
-                      Verification code has expired. Please request a new call below.
+                      Verification code has expired. Please request a new WhatsApp code below.
                     </div>
                   )}
 
                   <div>
                     <label className="block font-bold text-slate-700 text-center mb-2 text-xs">
-                      {regOtpChannel === 'email' ? 'Enter 6-Digit Email Verification Code' : 'Enter 6-Digit Code Spoken on Call'}
+                      {regOtpChannel === 'email' ? 'Enter 6-Digit Email Verification Code' : 'Enter 6-Digit WhatsApp Verification Code'}
                     </label>
                     <div className="flex justify-center gap-2 sm:gap-2.5">
                       {otpDigits.map((digit, idx) => (
@@ -1860,17 +1860,17 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
                   ) : (
                     <div className="space-y-1.5 pt-1 text-[11px] text-slate-600">
                       <div className="flex items-center justify-between">
-                        <span>Didn't receive the call?</span>
+                        <span>Didn't receive the WhatsApp code?</span>
                         {phoneCountdown > 0 ? (
-                          <span className="font-mono text-slate-400">Call again in {phoneCountdown}s</span>
+                          <span className="font-mono text-slate-400">Resend in {phoneCountdown}s</span>
                         ) : (
                           <button
                             type="button"
                             onClick={() => handleSendPhoneOtp(undefined, 'sms')}
                             className="text-emerald-700 hover:underline font-bold flex items-center gap-1 cursor-pointer"
                           >
-                            <PhoneIncoming className="w-3.5 h-3.5" />
-                            <span>Call Again</span>
+                            <RotateCcw className="w-3.5 h-3.5" />
+                            <span>Resend WhatsApp OTP</span>
                           </button>
                         )}
                       </div>

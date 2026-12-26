@@ -1690,8 +1690,15 @@ app.post('/api/auth/verify-phone-otp', async (req: Request, res: Response): Prom
       return;
     }
 
-    // 1. If 2Factor is configured, verify through channel-specific 2Factor provider verification mechanism
-    if (isTwoFactorConfigured()) {
+    // 1. Only verify via 2Factor API if the active delivery record belongs to 2Factor (never for WhatsApp / AOC Portal OTPs)
+    const sessionRecordCheck = sessionId ? await getAsyncOtpDeliveryStatus(sessionId) : null;
+    const phoneRecordCheck = !sessionRecordCheck ? await getAsyncOtpDeliveryStatus(phone) : null;
+    const activeDeliveryRecord = sessionRecordCheck || phoneRecordCheck;
+    const isWhatsAppDelivery =
+      activeDeliveryRecord?.provider === 'whatsapp' ||
+      (!activeDeliveryRecord && isBotApiKeyConfigured());
+
+    if (!isWhatsAppDelivery && isTwoFactorConfigured()) {
       let activeSessionId = sessionId;
       let effectiveChannel: 'sms' | 'voice' = requestedChannel || 'sms';
 
