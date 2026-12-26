@@ -259,6 +259,14 @@ html.dark .hover\:bg-slate-100:hover {
   background-color: #111827 !important;
 }
 
+html.dark .bg-\[\#FBF5E4\],
+html.dark .bg-\[\#FCFBF3\],
+html.dark .hover\:bg-\[\#F6EAD0\]:hover {
+  background-color: rgba(200, 157, 60, 0.18) !important;
+  border-color: rgba(200, 157, 60, 0.4) !important;
+  color: #FDE68A !important;
+}
+
 html.dark .border-\[\#E7E4DC\],
 html.dark .border-\[\#E8E8E3\],
 html.dark .border-\[\#E8E4D8\],
