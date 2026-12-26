@@ -1,4 +1,5 @@
 import { normalizeIndianMobile } from '../shared/indianMobile.ts';
+import { isBotApiKeyConfigured, sendGreenTickOtp } from './botApiWhatsapp.ts';
 import { recordOtpQueued, recordOtpSubmitted, recordOtpFailed } from './otpDeliveryTracker.ts';
 
 export interface WhatsAppDispatchResult {
@@ -70,7 +71,7 @@ export function gupshupSettings(): GupshupSettings | null {
 }
 
 export function configuredWhatsAppProviders(): string[] {
-  if (gupshupSettings() || whatsAppSettings()) return ['WhatsApp'];
+  if (isBotApiKeyConfigured() || gupshupSettings() || whatsAppSettings()) return ['WhatsApp'];
   return [];
 }
 
@@ -96,15 +97,37 @@ export async function sendWhatsAppOtp(
   otp: string,
   fetchImpl: typeof fetch = fetch
 ): Promise<WhatsAppDispatchResult> {
+  const botApi = isBotApiKeyConfigured();
   const gupshup = gupshupSettings();
   const meta = whatsAppSettings();
 
-  if (!gupshup && !meta) {
+  if (!botApi && !gupshup && !meta) {
     return { success: false, provider: "unconfigured", error: "WhatsApp provider is not configured." };
   }
   const mobile = normalizeIndianMobile(toPhone);
   if (!mobile) {
     return { success: false, provider: "whatsapp", error: "A valid Indian mobile number is required." };
+  }
+
+  if (botApi) {
+    recordOtpQueued(mobile, 'whatsapp');
+    const result = await sendGreenTickOtp(mobile, otp, fetchImpl);
+    if (result.success && result.providerMessageId) {
+      recordOtpSubmitted(mobile, result.providerMessageId, 'whatsapp');
+      return {
+        success: true,
+        provider: 'whatsapp',
+        messageId: result.providerMessageId,
+      };
+    }
+    recordOtpFailed(mobile, result.error || 'GreenTick dispatch failed');
+    if (!gupshup && !meta) {
+      return {
+        success: false,
+        provider: 'whatsapp',
+        error: result.error || 'GreenTick dispatch failed.',
+      };
+    }
   }
 
   // Record queued status immediately

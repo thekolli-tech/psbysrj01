@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import {
   broadcastSseEvent,
   recordActivity,
@@ -191,6 +192,11 @@ import {
   checkTwoFactorBalance
 } from './src/server/twoFactorOtp.ts';
 import {
+  isBotApiSmsConfigured,
+  sendBotApiSmsOtp
+} from './src/server/botApiSms.ts';
+import { isBotApiKeyConfigured } from './src/server/botApiWhatsapp.ts';
+import {
   sendWelcomeNotification,
   sendQuestionReplyNotification,
   sendPostCommentNotification,
@@ -230,6 +236,14 @@ import {
   RATE_LIMIT_TIERS
 } from './src/server/rateLimit.ts';
 import { isPhoneOtpRequired } from './src/shared/authConfig.ts';
+import {
+  generateAiAssistantReply,
+  getConfiguredAiProviders,
+  AiProviderPreference,
+  AiChatTurn,
+  AiCatalogSnapshot
+} from './src/server/aiAssistant.ts';
+import { listPublicListings } from './src/server/commerce.ts';
 import {
   verifyGoogleIdToken,
   exchangeGoogleCodeForIdentity,
@@ -365,7 +379,7 @@ const requirePhoneVerified = (req: AuthenticatedRequest, res: Response, next: Ne
     );
     if (!isPhoneVerified) {
       res.status(403).json({
-        error: 'Mobile phone verification is mandatory. Please verify your phone number via 2Factor OTP to access this resource.',
+        error: 'Login is required',
         code: 'PHONE_VERIFICATION_REQUIRED',
         phoneVerified: false
       });
@@ -398,7 +412,7 @@ const requireAuth = (req: AuthenticatedRequest, res: Response, next: NextFunctio
     );
     if (!isPhoneVerified) {
       res.status(403).json({
-        error: 'Mobile phone verification is mandatory. Please verify your phone number via 2Factor OTP to access this resource.',
+        error: 'Login is required',
         code: 'PHONE_VERIFICATION_REQUIRED',
         phoneVerified: false
       });
@@ -1401,15 +1415,68 @@ app.post('/api/auth/send-phone-otp', async (req: Request, res: Response): Promis
       return;
     }
 
-    const use2Factor = isTwoFactorConfigured();
-    const useWhatsApp = !use2Factor && configuredWhatsAppProviders().length > 0;
+    const useBotApiWhatsApp = isBotApiKeyConfigured();
+    const useBotApiSms = !useBotApiWhatsApp && isBotApiSmsConfigured();
+    const use2Factor = !useBotApiWhatsApp && !useBotApiSms && isTwoFactorConfigured();
+    const useWhatsApp = (useBotApiWhatsApp || (!useBotApiSms && !use2Factor)) && configuredWhatsAppProviders().length > 0;
 
-    if (!use2Factor && !useWhatsApp) {
-      phoneOtpUnavailable(res, 'WHATSAPP_NOT_CONFIGURED');
+    if (!useBotApiSms && !use2Factor && !useWhatsApp) {
+      phoneOtpUnavailable(res, 'PROVIDER_NOT_CONFIGURED');
       return;
     }
 
-    // 1. Primary Channel: 2Factor.in SMS OTP (Strict SMS delivery)
+    // 1. Primary Channel: GreenTick / AOC Portal WhatsApp OTP (when BOT_API_WHATSAPP_API_KEY / BOT_API_KEY is configured)
+    if (useWhatsApp) {
+      const { otp, expiresAt } = await generateOtp(phone, 'PHONE_VERIFICATION');
+      const dispatchResult = await sendWhatsAppOtp(phone, otp);
+      if (!dispatchResult.success || dispatchResult.provider !== 'whatsapp') {
+        await discardUnconsumedOtp(phone, 'PHONE_VERIFICATION');
+        res.status(502).json({
+          error: 'WhatsApp did not accept the verification code. No code remains active and no account was created.',
+          code: 'WHATSAPP_DELIVERY_FAILED'
+        });
+        return;
+      }
+      res.json({
+        success: true,
+        status: 'SUBMITTED',
+        provider: 'whatsapp',
+        messageId: dispatchResult.messageId || null,
+        message: 'OTP request accepted. Waiting for WhatsApp delivery...',
+        expiresAt,
+        deliveredVia: 'whatsapp'
+      });
+      return;
+    }
+
+    // 1. Primary Channel: GreenTick BOT API SMS OTP
+    if (useBotApiSms) {
+      const { otp, expiresAt } = await generateOtp(phone, 'PHONE_VERIFICATION');
+      const smsRes = await sendBotApiSmsOtp(phone, otp);
+
+      if (!smsRes.success) {
+        await discardUnconsumedOtp(phone, 'PHONE_VERIFICATION');
+        res.status(502).json({
+          error: smsRes.error || 'Unable to deliver SMS OTP. Please try again.',
+          code: 'PHONE_DELIVERY_FAILED'
+        });
+        return;
+      }
+
+      res.json({
+        success: true,
+        status: 'SUBMITTED',
+        provider: 'greentick_sms',
+        channel: 'sms',
+        messageId: smsRes.messageId || null,
+        message: 'SMS OTP dispatched to your mobile number.',
+        expiresAt,
+        deliveredVia: 'sms'
+      });
+      return;
+    }
+
+    // 2. Fallback Channel: 2Factor.in SMS OTP (Strict SMS delivery)
     if (use2Factor) {
       const { otp, expiresAt } = await generateOtp(phone, 'PHONE_VERIFICATION');
       const twoFactorRes = await sendTwoFactorOtp(phone, 'sms', otp);
@@ -1537,11 +1604,17 @@ app.get('/api/auth/phone-otp-status', async (req: Request, res: Response): Promi
   const now = Date.now();
   const queuedAt = record?.queuedAt || now;
   const elapsedSeconds = Math.max(0, Math.floor((now - queuedAt) / 1000));
+  const defaultProvider = isBotApiKeyConfigured()
+    ? 'whatsapp'
+    : isTwoFactorConfigured()
+      ? '2factor'
+      : 'whatsapp';
+  const defaultChannel = defaultProvider === 'whatsapp' ? 'whatsapp' : 'sms';
   res.json({
     ok: true,
     status: record?.status || 'SUBMITTED',
-    provider: record?.provider || (isTwoFactorConfigured() ? '2factor' : 'whatsapp'),
-    channel: record?.channel || (record?.provider?.includes('voice') ? 'voice' : 'sms'),
+    provider: record?.provider || defaultProvider,
+    channel: record?.channel || (record?.provider?.includes('voice') ? 'voice' : defaultChannel),
     messageId: record?.providerMessageId || messageId || null,
     deliveredAt: record?.deliveredAt || null,
     failureReason: record?.failureReason || null,
@@ -3319,6 +3392,106 @@ const handleSupportTicketSubmission = async (req: Request, res: Response): Promi
 
 app.post('/api/support/ticket', handleSupportTicketSubmission);
 app.post('/api/support/tickets', handleSupportTicketSubmission);
+
+// AI Real Estate Assistant (supports Gemini + OpenAI + Hyderabad Corridor Intelligence)
+app.get('/api/ai/status', (_req: Request, res: Response): void => {
+  res.json({ configuredProviders: getConfiguredAiProviders() });
+});
+
+app.post('/api/ai/assistant', async (req: Request, res: Response): Promise<void> => {
+  try {
+    if (await rejectIfRateLimitedAsync(req, res, 'support')) return;
+    const rawMessage = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
+    if (!rawMessage) {
+      res.status(400).json({ error: 'Message cannot be empty.' });
+      return;
+    }
+    if (rawMessage.length > 2000) {
+      res.status(400).json({ error: 'Message exceeds 2000 character limit.' });
+      return;
+    }
+
+    const corridor = typeof req.body?.corridor === 'string' ? req.body.corridor.trim() : 'Hyderabad';
+    const rawPref = String(req.body?.provider || 'auto').toLowerCase();
+    const provider: AiProviderPreference =
+      rawPref === 'openai' || rawPref === 'gemini' ? rawPref : 'auto';
+
+    const history: AiChatTurn[] = Array.isArray(req.body?.history)
+      ? req.body.history
+          .slice(-10)
+          .filter(
+            (item: any) =>
+              item &&
+              (item.role === 'user' || item.role === 'assistant') &&
+              typeof item.content === 'string' &&
+              item.content.trim().length > 0
+          )
+          .map((item: any) => ({
+            role: item.role as 'user' | 'assistant',
+            content: item.content.trim().slice(0, 2000)
+          }))
+      : [];
+
+    const [publicProperties, approvedCommunities, approvedPosts, publishedMedia] = await Promise.all([
+      listPublicListings().catch(() => []),
+      getAllCommunities('APPROVED').catch(() => []),
+      getAllPosts({ status: 'APPROVED', limit: 12 }).catch(() => []),
+      getAllMedia().catch(() => [])
+    ]);
+
+    const catalog: AiCatalogSnapshot = {
+      properties: (publicProperties || []).slice(0, 20).map((p: any) => ({
+        id: String(p.id || ''),
+        title: String(p.title || ''),
+        location: p.location,
+        propertyType: p.propertyType || p.property_type,
+        price: p.price,
+        pricePerSqft: p.pricePerSqft || p.price_per_sqft,
+        developerName: p.developerName || p.developer_name,
+        status: p.status
+      })),
+      communities: (approvedCommunities || []).slice(0, 15).map((c: any) => ({
+        id: String(c.id || ''),
+        name: String(c.name || ''),
+        category: c.category,
+        location: c.location,
+        memberCount: c.memberCount ?? c.member_count
+      })),
+      discussions: (approvedPosts || []).slice(0, 12).map((d: any) => ({
+        id: String(d.id || ''),
+        title: String(d.title || ''),
+        topic: d.topic,
+        communityName: d.communityName || d.community_name,
+        postType: d.postType || d.post_type
+      })),
+      mediaAndPrograms: (publishedMedia || [])
+        .filter((m: any) => !m.status || m.status === 'APPROVED')
+        .slice(0, 15)
+        .map((m: any) => ({
+          id: String(m.id || ''),
+          title: String(m.title || ''),
+          type: m.type,
+          category: m.category
+        }))
+    };
+
+    const result = await generateAiAssistantReply({
+      message: rawMessage,
+      corridor,
+      provider,
+      history,
+      catalog
+    });
+
+    res.json({
+      reply: result.reply,
+      corridor: result.corridor
+    });
+  } catch (err: any) {
+    console.error('[AI Assistant] Unexpected error:', err?.message || err);
+    res.status(500).json({ error: 'AI assistant request failed. Please try again.' });
+  }
+});
 
 // Add comment or nested reply to a post
 app.post('/api/community/posts/:id/comments', requireAuth, requireUnrestricted, async (req: AuthenticatedRequest, res: Response): Promise<void> => {
@@ -6151,6 +6324,21 @@ app.delete('/api/testimonials/:id', requireSuperAdminOnly, async (req: Authentic
   } catch (err: any) {
     res.status(500).json({ error: err.message || 'Failed to delete testimonial' });
   }
+});
+
+// Serve SEO & GEO files cleanly in Express as well as static dist/
+(['robots.txt', 'sitemap.xml', 'llms.txt', 'llms-full.txt'] as const).forEach((seoFile) => {
+  app.get(`/${seoFile}`, (_req: Request, res: Response): void => {
+    const candidatePublic = path.join(__dirname, 'public', seoFile);
+    const candidateDist = path.join(__dirname, 'dist', seoFile);
+    const targetPath = fs.existsSync(candidateDist) ? candidateDist : candidatePublic;
+    if (!fs.existsSync(targetPath)) {
+      res.status(404).send('Not found');
+      return;
+    }
+    res.type(seoFile.endsWith('.xml') ? 'application/xml; charset=utf-8' : 'text/plain; charset=utf-8');
+    res.sendFile(targetPath);
+  });
 });
 
 app.get('/api/health', async (_req: Request, res: Response): Promise<void> => {

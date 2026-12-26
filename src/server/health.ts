@@ -4,6 +4,7 @@ import { getSqliteDb, isPostgresAuthoritative, isSqliteExplicit } from './db.ts'
 import { paymentsStatus } from './commerce.ts';
 import { configuredWhatsAppProviders } from './notifications.ts';
 import { isTwoFactorConfigured } from './twoFactorOtp.ts';
+import { isBotApiKeyConfigured } from './botApiWhatsapp.ts';
 import { REQUIRED_TABLES } from './platformSchema.ts';
 
 function nonEmpty(name: string): boolean {
@@ -23,6 +24,8 @@ export function environmentPresence(): {
   WHATSAPP_OTP_TEMPLATE_NAME: boolean;
   WHATSAPP_GRAPH_API_VERSION: boolean;
   WHATSAPP_OTP_TEMPLATE_LANGUAGE: boolean;
+  BOT_API_KEY: boolean;
+  BOT_API_WHATSAPP_API_KEY: boolean;
 } {
   return {
     DATABASE_URL: nonEmpty('DATABASE_URL'),
@@ -34,7 +37,9 @@ export function environmentPresence(): {
     WHATSAPP_PHONE_NUMBER_ID: nonEmpty('WHATSAPP_PHONE_NUMBER_ID'),
     WHATSAPP_OTP_TEMPLATE_NAME: nonEmpty('WHATSAPP_OTP_TEMPLATE_NAME'),
     WHATSAPP_GRAPH_API_VERSION: nonEmpty('WHATSAPP_GRAPH_API_VERSION'),
-    WHATSAPP_OTP_TEMPLATE_LANGUAGE: nonEmpty('WHATSAPP_OTP_TEMPLATE_LANGUAGE')
+    WHATSAPP_OTP_TEMPLATE_LANGUAGE: nonEmpty('WHATSAPP_OTP_TEMPLATE_LANGUAGE'),
+    BOT_API_KEY: isBotApiKeyConfigured(),
+    BOT_API_WHATSAPP_API_KEY: nonEmpty('BOT_API_WHATSAPP_API_KEY')
   };
 }
 
@@ -53,6 +58,7 @@ function configurationFlags(): {
   otpPepper: boolean;
   whatsapp: boolean;
   twoFactor: boolean;
+  botApiKey: boolean;
 } {
   const configuredSender = (process.env.EMAIL_FROM || process.env.RESEND_FROM || '').trim();
   return {
@@ -61,7 +67,8 @@ function configurationFlags(): {
     emailSender: configuredSender.length > 0 && /@propertystudio\.org\b/i.test(configuredSender),
     otpPepper: nonEmpty('OTP_HASH_SECRET'),
     whatsapp: configuredWhatsAppProviders().length > 0,
-    twoFactor: isTwoFactorConfigured()
+    twoFactor: isTwoFactorConfigured(),
+    botApiKey: isBotApiKeyConfigured()
   };
 }
 

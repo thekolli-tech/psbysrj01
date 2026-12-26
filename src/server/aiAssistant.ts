@@ -1,0 +1,366 @@
+import { GoogleGenAI } from '@google/genai';
+
+export type AiProviderPreference = 'auto' | 'openai' | 'gemini';
+
+export interface AiChatTurn {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+export interface AiCatalogSnapshot {
+  properties: Array<{
+    id: string;
+    title: string;
+    location?: string;
+    propertyType?: string;
+    price?: string | number;
+    pricePerSqft?: number;
+    developerName?: string;
+    status?: string;
+  }>;
+  communities: Array<{
+    id: string;
+    name: string;
+    category?: string;
+    location?: string;
+    memberCount?: number;
+  }>;
+  discussions: Array<{
+    id: string;
+    title: string;
+    topic?: string;
+    communityName?: string;
+    postType?: string;
+  }>;
+  mediaAndPrograms: Array<{
+    id: string;
+    title: string;
+    type?: string;
+    category?: string;
+  }>;
+}
+
+export interface AiAssistantRequest {
+  message: string;
+  corridor?: string;
+  provider?: AiProviderPreference;
+  history?: AiChatTurn[];
+  catalog?: AiCatalogSnapshot;
+}
+
+export interface AiAssistantResponse {
+  reply: string;
+  providerUsed: 'openai' | 'gemini' | 'corridor_intelligence';
+  model: string;
+  configuredProviders: {
+    openai: boolean;
+    gemini: boolean;
+  };
+  corridor: string;
+}
+
+const CORRIDOR_FACTS: Record<string, { avgPrice: string; yoy: string; yieldPct: string; note: string }> = {
+  'Neopolis & Kokapet': {
+    avgPrice: '₹12,450/sft',
+    yoy: '+14.8% YoY',
+    yieldPct: '4.1% gross yield',
+    note: 'HMDA auction parcels with institutional-grade FSI and ORR Trumpet connectivity; verify TG-RERA Phase-II registration and UDS ratio.'
+  },
+  'Financial District': {
+    avgPrice: '₹11,200/sft',
+    yoy: '+11.6% YoY',
+    yieldPct: '4.7% gross yield',
+    note: 'Strong executive rental demand anchored by Nanakramguda and Wipro Circle campuses; low vacancy (~6%).'
+  },
+  'Tellapur & Kollur': {
+    avgPrice: '₹7,850/sft',
+    yoy: '+9.7% YoY',
+    yieldPct: '3.8% gross yield',
+    note: 'High-volume gated villa and high-rise corridor; audit radial road completion, HMWS&SB water NOCs, and buffer-zone clearances.'
+  },
+  'Gachibowli & Kondapur': {
+    avgPrice: '₹10,600/sft',
+    yoy: '+8.5% YoY',
+    yieldPct: '4.9% gross yield',
+    note: 'Mature social infrastructure with 95% occupancy; verify Occupancy Certificate (OC) and undivided share (UDS) before resale.'
+  },
+  'Hyderabad': {
+    avgPrice: '₹10,850/sft',
+    yoy: '+12.4% YoY',
+    yieldPct: '4.3% gross yield',
+    note: 'West Hyderabad corridors lead luxury absorption with TG-RERA and HMDA-approved developments.'
+  }
+};
+
+export function getConfiguredAiProviders() {
+  return {
+    openai: Boolean(process.env.OPENAI_API_KEY?.trim()),
+    gemini: Boolean(process.env.GEMINI_API_KEY?.trim())
+  };
+}
+
+function formatCatalogForPrompt(catalog?: AiCatalogSnapshot): string {
+  if (!catalog) {
+    return 'PROPERTY STUDIO CATALOG: No live properties, communities, or programs are currently loaded.';
+  }
+
+  const propLines =
+    catalog.properties.length > 0
+      ? catalog.properties
+          .slice(0, 20)
+          .map(
+            p =>
+              `- [Property] ${p.title} | Location: ${p.location || 'Hyderabad'} | Type: ${p.propertyType || 'Residential'} | Price: ${p.price || (p.pricePerSqft ? `₹${p.pricePerSqft}/sft` : 'On Request')}${p.developerName ? ` | Developer: ${p.developerName}` : ''}`
+          )
+          .join('\n')
+      : '- None currently published in Property Studio Properties.';
+
+  const commLines =
+    catalog.communities.length > 0
+      ? catalog.communities
+          .slice(0, 15)
+          .map(
+            c =>
+              `- [Community] ${c.name} (${c.category || 'Gated Community'}${c.location ? `, ${c.location}` : ''}, ${c.memberCount ?? 1} members)`
+          )
+          .join('\n')
+      : '- None currently published.';
+
+  const discLines =
+    catalog.discussions.length > 0
+      ? catalog.discussions
+          .slice(0, 12)
+          .map(
+            d =>
+              `- [${d.postType === 'QUESTION' ? 'Q&A' : 'Discussion'}] ${d.title}${d.topic ? ` (#${d.topic})` : ''}${d.communityName ? ` in ${d.communityName}` : ''}`
+          )
+          .join('\n')
+      : '- None currently published.';
+
+  const mediaLines =
+    catalog.mediaAndPrograms.length > 0
+      ? catalog.mediaAndPrograms
+          .slice(0, 15)
+          .map(m => `- [${m.type || 'Media'}] ${m.title}${m.category ? ` (${m.category})` : ''}`)
+          .join('\n')
+      : '- None currently published.';
+
+  return [
+    '=== PROPERTY STUDIO LIVE CATALOG (STRICT ALLOWLIST) ===',
+    'Properties / Developments:',
+    propLines,
+    '',
+    'Approved Communities:',
+    commLines,
+    '',
+    'Recent Discussions & Q&A:',
+    discLines,
+    '',
+    'Media & Academy Programs:',
+    mediaLines,
+    '=== END OF PROPERTY STUDIO CATALOG ==='
+  ].join('\n');
+}
+
+function buildSystemPrompt(corridor: string, catalog?: AiCatalogSnapshot): string {
+  const fact = CORRIDOR_FACTS[corridor] || CORRIDOR_FACTS['Hyderabad'];
+  return [
+    'You are Property Studio AI, the private real estate intelligence assistant inside Property Studio by Swamy Reddy Javidi.',
+    `Active Corridor Context: ${corridor} (Avg ${fact.avgPrice}, ${fact.yoy}, ${fact.yieldPct}).`,
+    `Corridor Brief: ${fact.note}`,
+    '',
+    'STRICT RECOMMENDATION & GROUNDING RULES (NON-NEGOTIABLE):',
+    '1. ONLY recommend properties, projects, communities, discussions, programs, and media that appear verbatim in the "PROPERTY STUDIO LIVE CATALOG" below.',
+    '2. NEVER invent, guess, or recommend external properties, external real estate projects, external builders, or third-party portals (e.g., do NOT suggest external projects not in the catalog).',
+    '3. If the user asks for a property/project/item that is NOT in the Property Studio Live Catalog, explicitly state that no matching listing is currently available in Property Studio, show the closest matching items from the Property Studio Live Catalog if any exist, and suggest submitting a Property Requirement (/requirements) or booking a 1:1 Desk consultation with Swamy Reddy Javidi.',
+    '4. For TG-RERA and HMDA legal checklists, keep guidance general and procedural without inventing fake RERA numbers.',
+    '5. Never mention internal AI model names or API providers.',
+    '',
+    formatCatalogForPrompt(catalog)
+  ].join('\n');
+}
+
+async function callGemini(
+  message: string,
+  corridor: string,
+  history: AiChatTurn[],
+  catalog?: AiCatalogSnapshot
+): Promise<{ reply: string; model: string }> {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) {
+    throw new Error('GEMINI_API_KEY is not configured');
+  }
+  const preferredModel = process.env.GEMINI_MODEL?.trim();
+  const candidateModels = preferredModel
+    ? [preferredModel]
+    : ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash'];
+  const ai = new GoogleGenAI({ apiKey });
+
+  const transcript = history
+    .slice(-8)
+    .map(turn => `${turn.role === 'user' ? 'User' : 'Assistant'}: ${turn.content}`)
+    .join('\n');
+
+  const systemPrompt = buildSystemPrompt(corridor, catalog);
+  const prompt = transcript
+    ? `${systemPrompt}\n\nConversation so far:\n${transcript}\n\nUser: ${message}`
+    : `${systemPrompt}\n\nUser: ${message}`;
+
+  let lastError: any;
+  for (const model of candidateModels) {
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents: prompt
+      });
+      const text = response?.text?.trim();
+      if (text) {
+        return { reply: text, model };
+      }
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  throw lastError || new Error('Empty response from Gemini');
+}
+
+async function callOpenAI(
+  message: string,
+  corridor: string,
+  history: AiChatTurn[],
+  catalog?: AiCatalogSnapshot
+): Promise<{ reply: string; model: string }> {
+  const apiKey = process.env.OPENAI_API_KEY?.trim();
+  if (!apiKey) {
+    throw new Error('OPENAI_API_KEY is not configured');
+  }
+  const model = process.env.OPENAI_MODEL?.trim() || 'gpt-4o-mini';
+
+  const messages = [
+    { role: 'system', content: buildSystemPrompt(corridor, catalog) },
+    ...history.slice(-8).map(t => ({ role: t.role, content: t.content })),
+    { role: 'user', content: message }
+  ];
+
+  const resp = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${apiKey}`
+    },
+    body: JSON.stringify({
+      model,
+      messages,
+      temperature: 0.3,
+      max_tokens: 700
+    })
+  });
+
+  if (!resp.ok) {
+    const errText = await resp.text().catch(() => '');
+    throw new Error(`OpenAI API error (${resp.status}): ${errText.slice(0, 160)}`);
+  }
+
+  const data: any = await resp.json();
+  const text = data?.choices?.[0]?.message?.content?.trim();
+  if (!text) {
+    throw new Error('Empty response from OpenAI');
+  }
+  return { reply: text, model };
+}
+
+function buildLocalCorridorFallback(
+  message: string,
+  corridor: string,
+  catalog?: AiCatalogSnapshot
+): string {
+  const lower = message.toLowerCase();
+  const fact = CORRIDOR_FACTS[corridor] || CORRIDOR_FACTS['Hyderabad'];
+  const propList = (catalog?.properties || []).slice(0, 4);
+  const commList = (catalog?.communities || []).slice(0, 4);
+
+  if (lower.includes('rera') || lower.includes('legal') || lower.includes('check') || lower.includes('title')) {
+    return [
+      `TG-RERA & Legal Due Diligence Checklist (${corridor}):`,
+      `• Verify active TG-RERA registration number, sanctioned phase count, and promised completion date on rera.telangana.gov.in.`,
+      `• Confirm HMDA / GHMC building permit and Fire, Airport (AAI), and Irrigation/Lake FTL buffer NOCs.`,
+      `• Review Undivided Share (UDS) of land per sq.ft and builder escrow compliance (70% RERA account).`,
+      `• Use "RERA Check" in Property Studio to route a project-specific audit to Swamy Reddy Javidi's desk.`
+    ].join('\n');
+  }
+
+  const lines: string[] = [
+    `Property Studio Catalog & Corridor Brief — ${corridor}:`,
+    `• Corridor Benchmark: ${fact.avgPrice} (${fact.yoy}) | ${fact.yieldPct}`
+  ];
+
+  if (propList.length > 0) {
+    lines.push('• Listed Properties in Property Studio:');
+    for (const p of propList) {
+      lines.push(`  - ${p.title} (${p.location || 'Hyderabad'})`);
+    }
+  } else {
+    lines.push('• No public property listings are currently published in Property Studio. Submit a Property Requirement (/requirements) for curated matching.');
+  }
+
+  if (commList.length > 0) {
+    lines.push(`• Active Communities: ${commList.map(c => c.name).join(', ')}`);
+  }
+
+  return lines.join('\n');
+}
+
+export async function generateAiAssistantReply(
+  req: AiAssistantRequest
+): Promise<AiAssistantResponse> {
+  const corridor = (req.corridor && CORRIDOR_FACTS[req.corridor]) ? req.corridor : 'Hyderabad';
+  const configuredProviders = getConfiguredAiProviders();
+  const history = Array.isArray(req.history) ? req.history : [];
+  const pref: AiProviderPreference = req.provider || 'auto';
+
+  const order: Array<'gemini' | 'openai'> =
+    pref === 'openai'
+      ? ['openai', 'gemini']
+      : pref === 'gemini'
+      ? ['gemini', 'openai']
+      : ['gemini', 'openai'];
+
+  for (const provider of order) {
+    if (provider === 'gemini' && configuredProviders.gemini) {
+      try {
+        const result = await callGemini(req.message, corridor, history, req.catalog);
+        return {
+          reply: result.reply,
+          providerUsed: 'gemini',
+          model: result.model,
+          configuredProviders,
+          corridor
+        };
+      } catch (err) {
+        console.warn('[AI Assistant] Gemini call failed, checking fallback:', (err as Error)?.message);
+      }
+    }
+    if (provider === 'openai' && configuredProviders.openai) {
+      try {
+        const result = await callOpenAI(req.message, corridor, history, req.catalog);
+        return {
+          reply: result.reply,
+          providerUsed: 'openai',
+          model: result.model,
+          configuredProviders,
+          corridor
+        };
+      } catch (err) {
+        console.warn('[AI Assistant] OpenAI call failed, checking fallback:', (err as Error)?.message);
+      }
+    }
+  }
+
+  return {
+    reply: buildLocalCorridorFallback(req.message, corridor, req.catalog),
+    providerUsed: 'corridor_intelligence',
+    model: 'ps-hyderabad-q4-2026',
+    configuredProviders,
+    corridor
+  };
+}
