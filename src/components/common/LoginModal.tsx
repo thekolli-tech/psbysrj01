@@ -1705,11 +1705,11 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
                     {loading ? (
                       <>
                         <Loader2 className="w-4 h-4 text-white animate-spin" />
-                        <span>{roleInput === 'PROPERTY_SEEKER' ? 'Sending email verification code...' : 'Placing verification call...'}</span>
+                        <span>{roleInput === 'PROPERTY_SEEKER' ? 'Sending email verification code...' : 'Sending WhatsApp OTP...'}</span>
                       </>
                     ) : (
                       <>
-                        <span>{roleInput === 'PROPERTY_SEEKER' ? 'Create Verified Account (Email OTP)' : 'Create Verified Account (Receive Call OTP)'}</span>
+                        <span>{roleInput === 'PROPERTY_SEEKER' ? 'Create Verified Account (Email OTP)' : 'Create Verified Account (Receive OTP)'}</span>
                         <ArrowRight className="w-4 h-4" />
                       </>
                     )}

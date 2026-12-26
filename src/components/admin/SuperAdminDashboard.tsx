@@ -785,7 +785,7 @@ export const SuperAdminDashboard: React.FC = () => {
         (Console navigation moved to top-right under profile)
         ====================================================================
       */}
-      <header className="bg-white border-b border-[#E8E4D8] px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4 sticky top-0 z-40 shadow-xs w-full">
+      <header className="bg-white border-b border-[#E8E4D8] px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4 sticky top-0 z-30 shadow-xs w-full">
         {/* Left: Branding & Back to Community Feed */}
         <div className="flex items-center gap-3 shrink-0">
           <button

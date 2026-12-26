@@ -44,7 +44,7 @@ export const UserProfileMenu: React.FC<UserProfileMenuProps> = ({
   return (
     <div
       onClick={e => e.stopPropagation()}
-      className="absolute right-0 top-12 z-40 w-72 bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden text-slate-800 animate-in fade-in duration-150"
+      className="absolute right-0 top-full mt-2 z-50 w-72 bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden text-slate-800 animate-in fade-in duration-150"
       style={{ boxShadow: '0 20px 40px -10px rgba(24, 42, 62, 0.2)' }}
     >
       {/* User Header Profile Summary */}

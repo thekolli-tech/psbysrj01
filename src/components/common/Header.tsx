@@ -5,6 +5,8 @@ import { isPlatformAdmin, isPropertySeeker, isProfessionalRole } from '../../sha
 import { linkedEndUserNavigation, roleUtilityDestinations } from '../../shared/endUserNavigation';
 import { BrandLogo } from './BrandLogo';
 import { getSafeAvatar, DEFAULT_AVATAR } from '../../shared/avatar';
+import { useSelectedCorridor, HYDERABAD_CORRIDORS } from '../../shared/corridors';
+import { useTheme } from '../../shared/theme';
 import {
   Wallet,
   LogIn,
@@ -28,7 +30,11 @@ import {
   MapPin,
   Search,
   Command,
-  LogOut
+  LogOut,
+  Bell,
+  Sun,
+  Moon,
+  Sparkles
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -104,12 +110,8 @@ export const Header: React.FC<HeaderProps> = ({
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
-  const [selectedCity, setSelectedCity] = useState<string>(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('ps_selected_city') || 'Hyderabad';
-    }
-    return 'Hyderabad';
-  });
+  const [selectedCorridor, setSelectedCorridor] = useSelectedCorridor();
+  const [theme, toggleTheme] = useTheme();
 
   const profileRef = useRef<HTMLDivElement>(null);
   const navLinks = linkedEndUserNavigation();
@@ -147,41 +149,22 @@ export const Header: React.FC<HeaderProps> = ({
   }, [activeView]);
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E8E8E3] shadow-xs transition-all duration-300 text-[#111111]">
-      {/* Executive Tagline & Production Secretariat Bar Matching PDF */}
-      <div className="bg-[#001C38] text-white px-4 sm:px-6 lg:px-8 py-1.5 text-[11px] font-medium tracking-wide flex items-center justify-between border-b border-[#001428]">
-        <div className="flex items-center gap-2 overflow-hidden text-ellipsis whitespace-nowrap">
-          <span className="text-[#B99A24] font-bold tracking-wider font-serif">PROPERTY STUDIO</span>
-          <span className="text-slate-500" aria-hidden="true">|</span>
-          <span className="text-slate-300 tracking-widest text-[10px] uppercase font-semibold">
-            REAL ESTATE · VISUAL STORIES · MARKET TRENDS & INSIGHTS
+    <header className="sticky top-3 z-50 mx-3 sm:mx-4 mt-3 mb-2 liquid-glass rounded-[24px] overflow-visible transition-all duration-300 text-[#0F1523]">
+      {/* Architectural Executive Lockup & Secretariat Strip */}
+      <div className="bg-[#0F1523]/92 backdrop-blur-md text-white px-4 sm:px-6 py-1.5 text-[11px] font-medium tracking-wide flex items-center justify-between rounded-t-[23px] border-b border-white/15">
+        <div className="flex items-center gap-2.5 overflow-hidden text-ellipsis whitespace-nowrap">
+          <span className="text-[#E8D5A3] font-display font-extrabold tracking-wider">PROPERTY STUDIO</span>
+          <span className="text-slate-600" aria-hidden="true">|</span>
+          <span className="text-slate-300 tracking-[0.14em] text-[10px] uppercase font-semibold">
+            REAL ESTATE • DESIGN • ADVISORY
           </span>
         </div>
 
         <div className="flex items-center gap-2.5 sm:gap-4 shrink-0">
-          {/* City Option beside Secretariat */}
-          <div className="flex items-center gap-1 sm:gap-1.5 px-2 py-0.5 rounded-md bg-[#001428] border border-[#B99A24]/30 text-[11px]">
-            <MapPin className="w-3 h-3 text-[#B99A24] shrink-0" />
-            <span className="text-slate-300 font-medium hidden xs:inline">City:</span>
-            <select
-              value={selectedCity}
-              onChange={(e) => {
-                const newCity = e.target.value;
-                setSelectedCity(newCity);
-                try {
-                  localStorage.setItem('ps_selected_city', newCity);
-                } catch {}
-              }}
-              className="bg-transparent text-[#B99A24] font-bold text-[11px] focus:outline-none cursor-pointer"
-              aria-label="Select City"
-            >
-              <option value="Hyderabad" className="bg-[#001C38] text-white">Hyderabad</option>
-              <option value="Bengaluru" className="bg-[#001C38] text-white">Bengaluru</option>
-              <option value="Mumbai" className="bg-[#001C38] text-white">Mumbai</option>
-              <option value="Chennai" className="bg-[#001C38] text-white">Chennai</option>
-              <option value="Delhi-NCR" className="bg-[#001C38] text-white">Delhi-NCR</option>
-              <option value="Pune" className="bg-[#001C38] text-white">Pune</option>
-            </select>
+          {/* Fixed Location: Hyderabad */}
+          <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/5 border border-[#E8D5A3]/30 text-[11px]">
+            <MapPin className="w-3 h-3 text-[#E8D5A3] shrink-0" />
+            <span className="text-[#E8D5A3] font-bold">Hyderabad</span>
           </div>
 
           <div className="text-[11px] font-mono text-slate-300 hidden md:block">
@@ -191,7 +174,7 @@ export const Header: React.FC<HeaderProps> = ({
           {onOpenSupport && (
             <button
               onClick={onOpenSupport}
-              className="text-[#B99A24] hover:text-[#C8A932] font-semibold text-[11px] flex items-center gap-1 cursor-pointer transition-colors"
+              className="text-[#E8D5A3] hover:text-white font-semibold text-[11px] flex items-center gap-1 cursor-pointer transition-colors"
             >
               <HelpCircle className="w-3.5 h-3.5" />
               <span>Support Desk</span>
@@ -200,36 +183,44 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* Main Navigation Bar: Desktop 3-Zone Matching PDF Pages 4, 7-25 */}
+      {/* Main Navigation Bar */}
       <div className="w-full px-4 sm:px-6 lg:px-8 min-h-16 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-2 py-2">
-        {/* Zone 1: Brand & Logo with Official Logo Image (Left) */}
+        {/* Zone 1: Brand Lockup */}
         <div className="flex items-center shrink-0">
           <button
             onClick={() => {
               setActiveView('HOME');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="flex items-center text-left focus:outline-none cursor-pointer group"
+            className="flex items-center gap-2.5 text-left focus:outline-none cursor-pointer group"
             aria-label="Property Studio Home"
           >
-            <BrandLogo variant="compact" size="sm" className="h-10 w-auto object-contain" />
+            <BrandLogo variant="compact" size="sm" className="h-9 w-auto object-contain" />
+            <div className="hidden sm:flex flex-col leading-none">
+              <span className="font-display font-extrabold text-sm tracking-tight text-[#111622]">
+                PROPERTY STUDIO
+              </span>
+              <span className="text-[9px] font-mono uppercase tracking-[0.14em] text-[#B88924] font-semibold mt-0.5">
+                REAL ESTATE • DESIGN • ADVISORY
+              </span>
+            </div>
           </button>
         </div>
 
-        {/* Zone 2: Universal Wide Search Bar Matching PDF Pages 7-25 */}
-        <div className="flex-1 max-w-2xl px-2 sm:px-6 min-w-[240px]">
+        {/* Zone 2: Universal Wide Search Bar (⌘ K) */}
+        <div className="flex-1 max-w-2xl px-2 sm:px-6 min-w-[220px]">
           {onOpenSearchModal ? (
             <button
               type="button"
               onClick={onOpenSearchModal}
-              className="w-full flex items-center justify-between pl-4 pr-3 py-2 bg-[#F8F8F6] hover:bg-white border border-[#E8E8E3] hover:border-[#B99A24] rounded-full text-xs text-[#111111] text-left transition-all cursor-pointer shadow-2xs group"
-              title="Universal Search (Ctrl+K)"
+              className="w-full flex items-center justify-between pl-4 pr-3 py-2 bg-[#F9F8F5] hover:bg-white border border-[#E7E4DC] hover:border-[#B88924] rounded-full text-xs text-[#5C6473] text-left transition-all cursor-pointer shadow-[inset_0_1px_2px_rgba(17,22,34,0.03)] group"
+              title="Universal Search (Ctrl+K / ⌘K)"
             >
               <div className="flex items-center gap-2.5 truncate">
-                <Search className="w-4 h-4 text-slate-400 group-hover:text-[#B99A24] transition-colors shrink-0" />
-                <span className="truncate">Search projects, communities, questions...</span>
+                <Search className="w-4 h-4 text-[#5C6473] group-hover:text-[#B88924] transition-colors shrink-0" />
+                <span className="truncate font-medium">Search projects, corridors, RERA Q&A...</span>
               </div>
-              <div className="hidden sm:flex items-center gap-0.5 text-[10px] font-mono font-bold text-slate-500 bg-white px-2 py-0.5 rounded-full border border-[#E8E8E3] shadow-2xs shrink-0">
+              <div className="hidden sm:flex items-center gap-0.5 text-[10px] font-mono font-bold text-[#111622] bg-white px-2 py-0.5 rounded-full border border-[#E7E4DC] shadow-2xs shrink-0">
                 <Command className="w-2.5 h-2.5" />
                 <span>K</span>
               </div>
@@ -237,7 +228,7 @@ export const Header: React.FC<HeaderProps> = ({
           ) : null}
         </div>
 
-        {/* Zone 3: Actions & Controls Matching PDF: City ▾ | ₹ [BAL] + | Avatar U / Sign In */}
+        {/* Zone 3: Corridor Switcher | Advisory Wallet | Notifications | Role-Switcher Avatar */}
         <div className="flex items-center gap-1.5 xl:gap-2.5 shrink-0 ml-auto">
           {/* Screen reader navigation for accessibility and audit compatibility */}
           <nav aria-label="Platform Directory" className="hidden xl:flex sr-only">
@@ -248,11 +239,10 @@ export const Header: React.FC<HeaderProps> = ({
             ))}
           </nav>
 
-          {/* City Selector Pill */}
-          <div className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F8F8F6] border border-[#E8E8E3] text-xs font-bold text-[#111111] shrink-0">
-            <MapPin className="w-3.5 h-3.5 text-[#B99A24] shrink-0" />
-            <span className="font-bold">{selectedCity}</span>
-            <ChevronDown className="w-3 h-3 text-slate-400" />
+          {/* Fixed Location Pill: Hyderabad */}
+          <div className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/65 border border-white/85 text-xs font-display font-bold text-[#0F1523] shadow-2xs shrink-0">
+            <MapPin className="w-3.5 h-3.5 text-[#B88924] shrink-0" />
+            <span>Hyderabad</span>
           </div>
 
           {/* Quick Buyer Leads Shortcut (for Agents & Partners) */}
@@ -332,26 +322,68 @@ export const Header: React.FC<HeaderProps> = ({
             <span>About Us</span>
           </button>
 
-          {/* Wallet Balance Pill Matching PDF: ₹ [BAL] + */}
+          {/* Advisory Wallet Balance Pill: ₹ 0 + */}
           <button
             type="button"
             onClick={onOpenWalletModal}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAF6EB] hover:bg-[#F5EFCF] border border-[#E5D58D] text-[#111111] text-xs font-bold transition-colors cursor-pointer shadow-2xs shrink-0"
-            title="Wallet Balance & Top Up"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FBF5E4] hover:bg-[#F6EAD0] border border-[#E8D5A3] text-[#111622] text-xs font-bold transition-all cursor-pointer shadow-2xs shrink-0"
+            title="Advisory Wallet Balance & Top Up"
             aria-label="Wallet Credit Balance"
           >
-            <Wallet className="w-3.5 h-3.5 text-[#B99A24] shrink-0" />
-            <span className="font-mono">
+            <Wallet className="w-3.5 h-3.5 text-[#B88924] shrink-0" />
+            <span className="font-mono font-semibold">
               ₹ {isLoggedIn ? walletBalance.toLocaleString('en-IN') : '0'}
             </span>
-            <span className="text-[11px] font-black text-[#B99A24]">+</span>
+            <span className="text-[11px] font-black text-[#B88924]">+</span>
           </button>
 
-          {/* User Sign In / Profile Avatar */}
+          {/* Ask AI Assistant Trigger */}
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent('ps:open-ai'))}
+            className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0E131F] hover:bg-[#171F33] text-white border border-[#C89D3C]/40 text-xs font-bold transition-colors cursor-pointer shrink-0"
+            title="Ask Property Studio AI"
+            aria-label="Ask Property Studio AI"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-[#E5C983]" />
+            <span>Ask AI</span>
+          </button>
+
+          {/* Dark / Light Theme Toggle Switch */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#1A2336] border border-slate-200 dark:border-white/15 hover:border-[#B4842A] text-xs font-semibold text-[#0E131F] dark:text-slate-100 transition-colors cursor-pointer shrink-0"
+            title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+          >
+            {theme === 'dark' ? (
+              <Sun className="w-3.5 h-3.5 text-[#E5C983]" />
+            ) : (
+              <Moon className="w-3.5 h-3.5 text-[#0E131F]" />
+            )}
+            <span className="hidden xl:inline text-[11px] font-medium">
+              {theme === 'dark' ? 'Light' : 'Dark'}
+            </span>
+          </button>
+
+          {/* Notification Indicator */}
+          <button
+            type="button"
+            onClick={() => (isLoggedIn ? setActiveView('DASHBOARD') : onOpenLoginModal())}
+            className="relative p-2 rounded-xl bg-[#F9F8F5] hover:bg-white border border-[#E7E4DC] hover:border-[#E8D5A3] text-[#111622] transition-colors cursor-pointer shrink-0"
+            title="Intelligence Alerts & Notifications"
+            aria-label="Notifications"
+          >
+            <Bell className="w-4 h-4 text-[#5C6473]" />
+            <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#B88924] ring-2 ring-white" />
+          </button>
+
+          {/* User Sign In / Role-Switcher Avatar */}
           {!isLoggedIn ? (
             <button
               onClick={onOpenLoginModal}
-              className="flex items-center gap-1.5 px-4 py-2 bg-[#B99A24] hover:bg-[#C8A932] text-[#111111] rounded-xl text-xs font-bold shadow-xs active:scale-95 transition-all cursor-pointer shrink-0"
+              className="flex items-center gap-1.5 px-4 py-2 ps-gold-cta rounded-xl text-xs font-bold cursor-pointer shrink-0"
             >
               <LogIn className="w-3.5 h-3.5" />
               <span>Login / Sign Up</span>
@@ -361,7 +393,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-                className="w-9 h-9 rounded-full bg-[#001C38] text-white flex items-center justify-center font-bold text-xs hover:ring-2 hover:ring-[#B99A24] transition-all cursor-pointer shadow-xs overflow-hidden shrink-0"
+                className="w-9 h-9 rounded-full bg-[#111622] text-white flex items-center justify-center font-bold text-xs hover:ring-2 hover:ring-[#B88924] transition-all cursor-pointer shadow-xs overflow-hidden shrink-0"
                 title={`${currentUser.name} (${currentUser.role})`}
                 aria-label="Open Profile Control Panel"
               >
