@@ -1,47 +1,54 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-ps-primary-black: #111111;
+  --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-ps-primary-black: #111622;
   --color-ps-surface-black: #ffffff;
   --color-ps-elevated: #ffffff;
-  --color-ps-border-grey: #e8e8e3;
-  --color-ps-muted: #666666;
-  --color-ps-navy: #001c38;
-  --color-ps-deep-navy: #001428;
-  --color-ps-gold: #b99a24;
-  --color-ps-gold-classic: #b99a24;
-  --color-ps-gold-hover: #c8a932;
-  --color-ps-gold-antique: #a88b1f;
-  --color-ps-black: #111111;
+  --color-ps-border-grey: #e7e4dc;
+  --color-ps-muted: #5c6473;
+  --color-ps-navy: #111622;
+  --color-ps-deep-navy: #0b0f18;
+  --color-ps-gold: #b88924;
+  --color-ps-gold-classic: #b88924;
+  --color-ps-gold-hover: #c99a32;
+  --color-ps-gold-antique: #9d731b;
+  --color-ps-black: #111622;
   --color-ps-white: #ffffff;
-  --color-ps-off-white: #f8f8f6;
-  --color-ps-champagne: #f4edd4;
-  --color-ps-champagne-light: #faf6eb;
-  --color-ps-amber: #b99a24;
-  --color-ps-light-gold: #faf6eb;
-  --color-ps-bg: #f8f8f6;
+  --color-ps-off-white: #f9f8f5;
+  --color-ps-champagne: #fbf5e4;
+  --color-ps-champagne-light: #fbf5e4;
+  --color-ps-champagne-border: #e8d5a3;
+  --color-ps-amber: #b88924;
+  --color-ps-light-gold: #fbf5e4;
+  --color-ps-bg: #f9f8f5;
   --color-ps-surface: #ffffff;
-  --color-ps-border: #e8e8e3;
-  --color-ps-text-primary: #111111;
-  --color-ps-text-secondary: #555555;
+  --color-ps-border: #e7e4dc;
+  --color-ps-text-primary: #111622;
+  --color-ps-text-secondary: #5c6473;
   --color-ps-success: #16a34a;
   --color-ps-danger: #dc2626;
 
-  /* Remap standard amber scale to official logo gold palette */
-  --color-amber-50: #faf6eb;
-  --color-amber-100: #f5efcf;
-  --color-amber-200: #ebdd9f;
-  --color-amber-300: #dec768;
-  --color-amber-400: #c8a932;
-  --color-amber-500: #b99a24;
-  --color-amber-600: #a88b1f;
-  --color-amber-700: #876e17;
-  --color-amber-800: #6b5716;
-  --color-amber-900: #574716;
-  --color-amber-950: #33290b;
+  /* Remap standard amber scale to satin champagne gold palette */
+  --color-amber-50: #fbf5e4;
+  --color-amber-100: #f6ead0;
+  --color-amber-200: #e8d5a3;
+  --color-amber-300: #dcbf73;
+  --color-amber-400: #cca243;
+  --color-amber-500: #b88924;
+  --color-amber-600: #9d731b;
+  --color-amber-700: #7f5c16;
+  --color-amber-800: #664a16;
+  --color-amber-900: #523b15;
+  --color-amber-950: #2f2008;
 
-  --color-slate-900: #111111;
-  --color-slate-950: #001c38;
+  --color-slate-900: #111622;
+  --color-slate-950: #0b0f18;
 }
 
 :root {
@@ -50,30 +57,31 @@
   --sal: env(safe-area-inset-left, 0px);
   --sar: env(safe-area-inset-right, 0px);
 
-  /* Property Studio Official Brand Design Tokens */
-  --ps-primary-black: #111111;
-  --ps-gold: #B99A24;
-  --ps-gold-hover: #C8A932;
+  /* Architectural-Grade Property Studio Design Tokens */
+  --ps-primary-black: #111622;
+  --ps-gold: #B88924;
+  --ps-gold-hover: #C99A32;
   --ps-surface-black: #FFFFFF;
   --ps-elevated-surface: #FFFFFF;
-  --ps-border-grey: #E8E8E3;
-  --ps-muted-text: #666666;
+  --ps-border-grey: #E7E4DC;
+  --ps-muted-text: #5C6473;
   --ps-white: #FFFFFF;
 
-  --ps-navy: #001C38;
-  --ps-deep-navy: #001428;
-  --ps-gold-classic: #B99A24;
-  --ps-gold-antique: #A88B1F;
-  --ps-black: #111111;
-  --ps-champagne: #F4EDD4;
-  --ps-champagne-light: #FAF6EB;
-  --ps-amber: #B99A24;
-  --ps-light-gold: #FAF6EB;
-  --ps-bg: #F8F8F6;
+  --ps-navy: #111622;
+  --ps-deep-navy: #0B0F18;
+  --ps-gold-classic: #B88924;
+  --ps-gold-antique: #9D731B;
+  --ps-black: #111622;
+  --ps-champagne: #FBF5E4;
+  --ps-champagne-light: #FBF5E4;
+  --ps-champagne-border: #E8D5A3;
+  --ps-amber: #B88924;
+  --ps-light-gold: #FBF5E4;
+  --ps-bg: #F9F8F5;
   --ps-surface: #FFFFFF;
-  --ps-border: #E8E8E3;
-  --ps-text-primary: #111111;
-  --ps-text-secondary: #555555;
+  --ps-border: #E7E4DC;
+  --ps-text-primary: #111622;
+  --ps-text-secondary: #5C6473;
   --ps-success: #16A34A;
   --ps-danger: #DC2626;
 }
@@ -96,46 +104,205 @@
 
 @layer base {
   body {
-    font-family: 'Plus Jakarta Sans', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background-color: #F8F8F6;
-    color: #111111;
-  }
-  
-  h1, h2, h3, .font-display, .font-serif {
-    font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
-    font-weight: 700;
-    color: #111111;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 13.5px;
+    line-height: 1.6;
+    background: #FFFFFF;
+    color: #0E131F;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
-  .font-mono-numbers {
-    font-family: 'JetBrains Mono', monospace;
+  html.dark body {
+    background: #0B0F18;
+    color: #F1F5F9;
+  }
+
+  h1, h2, h3, h4, .font-display, .font-serif {
+    font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.32;
+    color: #0E131F;
+  }
+
+  html.dark h1,
+  html.dark h2,
+  html.dark h3,
+  html.dark h4,
+  html.dark .font-display,
+  html.dark .font-serif {
+    color: #F8FAFC;
+  }
+
+  .font-mono-numbers, .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     font-variant-numeric: tabular-nums;
+    font-weight: 500;
   }
 
   /* Accessible focus indicators */
   *:focus-visible {
-    outline: 2px solid #B99A24;
+    outline: 2px solid #B4842A;
     outline-offset: 2px;
   }
 }
 
 /* ==============================================================================
-   PROPERTY STUDIO LUXURY DESIGN SYSTEM UTILITIES
+   PLAIN WHITE (LIGHT) & OBSIDIAN (DARK) ARCHITECTURAL DESIGN SYSTEM
    ============================================================================== */
-.ps-card {
-  background-color: #FFFFFF;
-  border: 1px solid #E8E8E3;
-  border-radius: 1.5rem;
-  box-shadow: 0 4px 20px -2px rgba(0, 28, 56, 0.05);
+.liquid-glass,
+.ps-card,
+.ps-arch-card {
+  background: #FFFFFF;
+  border: 1px solid #ECEAE4;
+  border-radius: 16px;
+  box-shadow:
+    0 1px 2px rgba(14, 19, 31, 0.03),
+    0 12px 32px -18px rgba(14, 19, 31, 0.09);
 }
 
-.ps-card-hover {
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+html.dark .liquid-glass,
+html.dark .ps-card,
+html.dark .ps-arch-card {
+  background: #121826;
+  border-color: rgba(255, 255, 255, 0.09);
+  color: #F1F5F9;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.05),
+    0 14px 34px -16px rgba(0, 0, 0, 0.55);
 }
-.ps-card-hover:hover {
-  border-color: rgba(185, 154, 36, 0.45);
-  box-shadow: 0 10px 25px -5px rgba(0, 28, 56, 0.08), 0 8px 10px -6px rgba(185, 154, 36, 0.06);
+
+.ps-obsidian-card {
+  background: linear-gradient(145deg, #0D121D 0%, #151E30 65%, #0F1624 100%);
+  border: 1px solid rgba(200, 157, 60, 0.36);
+  border-radius: 18px;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.1),
+    0 20px 44px -16px rgba(14, 19, 31, 0.32);
+}
+
+.liquid-glass-interactive,
+.ps-card-hover,
+.ps-arch-card-interactive {
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.liquid-glass-interactive:hover,
+.ps-card-hover:hover,
+.ps-arch-card-interactive:hover {
   transform: translateY(-2px);
+  border-color: #D5C8A8;
+  box-shadow:
+    0 2px 6px rgba(14, 19, 31, 0.04),
+    0 18px 36px -16px rgba(180, 132, 42, 0.18);
+}
+
+html.dark .liquid-glass-interactive:hover,
+html.dark .ps-card-hover:hover,
+html.dark .ps-arch-card-interactive:hover {
+  background: #182133;
+  border-color: rgba(200, 157, 60, 0.4);
+  box-shadow: 0 16px 34px -12px rgba(0, 0, 0, 0.55);
+}
+
+/* Global Dark Mode Text & Surface Compatibility */
+html.dark .text-\[\#0E131F\],
+html.dark .text-\[\#0F1523\],
+html.dark .text-\[\#111622\],
+html.dark .text-\[\#111111\],
+html.dark .text-\[\#030508\],
+html.dark .text-slate-900,
+html.dark .text-slate-800 {
+  color: #F8FAFC !important;
+}
+
+html.dark .text-slate-700 {
+  color: #E2E8F0 !important;
+}
+
+html.dark .text-\[\#5C6473\],
+html.dark .text-\[\#64748B\],
+html.dark .text-slate-600,
+html.dark .text-slate-500 {
+  color: #94A3B8 !important;
+}
+
+html.dark .bg-\[\#FAFCFD\],
+html.dark .bg-\[\#F8FAFC\] {
+  background-color: #0B111E !important;
+}
+
+html.dark .bg-white,
+html.dark .bg-white\/80,
+html.dark .bg-white\/75,
+html.dark .bg-white\/70,
+html.dark .bg-white\/65,
+html.dark .bg-white\/60,
+html.dark .bg-white\/50,
+html.dark .bg-white\/45,
+html.dark .bg-white\/40,
+html.dark .bg-white\/30,
+html.dark .bg-white\/25,
+html.dark .bg-\[\#F9F8F5\],
+html.dark .bg-\[\#F8F8F6\] {
+  background-color: #1A2336 !important;
+}
+
+html.dark .bg-slate-50,
+html.dark .bg-slate-100,
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-100:hover {
+  background-color: #111827 !important;
+}
+
+html.dark .border-\[\#E7E4DC\],
+html.dark .border-\[\#E8E8E3\],
+html.dark .border-\[\#E8E4D8\],
+html.dark .border-slate-200,
+html.dark .border-slate-100,
+html.dark .border-white\/85,
+html.dark .border-white\/80,
+html.dark .border-white\/75,
+html.dark .border-white\/70 {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+html.dark .divide-\[\#0E131F\]\/\[0\.06\] > :not(:last-child) {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.liquid-gold-pill,
+.ps-gold-cta {
+  background: linear-gradient(145deg, rgba(252, 240, 206, 0.92) 0%, rgba(241, 216, 152, 0.86) 100%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  color: #664607;
+  border: 1px solid rgba(220, 187, 108, 0.85);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.88),
+    0 8px 20px -8px rgba(184, 137, 36, 0.28);
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.2s ease;
+}
+
+.liquid-gold-pill:hover,
+.ps-gold-cta:hover {
+  filter: brightness(1.03);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+    0 12px 24px -8px rgba(184, 137, 36, 0.36);
+}
+
+.liquid-gold-pill:active,
+.ps-gold-cta:active {
+  transform: translateY(0) scale(0.99);
 }
 
 .ps-badge-gold {
