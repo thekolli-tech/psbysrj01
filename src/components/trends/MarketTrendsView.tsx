@@ -155,7 +155,7 @@ export const MarketTrendsView: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <span className="text-[11px] font-bold text-[#64748B] uppercase tracking-wider font-mono">
-                QUARTERLY PRICE INDEX (2025 – 2026)
+                QUARTERLY PRICE INDEX (2025 – 2027)
               </span>
               <h2 className="text-xl sm:text-2xl font-extrabold text-[#030508] font-display mt-0.5">
                 {activeMarket.microMarket} Historical Trajectory
@@ -287,9 +287,9 @@ export const MarketTrendsView: React.FC = () => {
               <span>Q2 2025</span>
               <span>Q3 2025</span>
               <span>Q4 2025</span>
-              <span>Q1 2026</span>
-              <span>Q2 2026</span>
-              <span>Q3 2026</span>
+              <span>Q1 2027</span>
+              <span>Q2 2027</span>
+              <span>Q3 2027</span>
             </div>
           </div>
         </div>
@@ -352,7 +352,7 @@ export const MarketTrendsView: React.FC = () => {
                   <span>Swamy Reddy Recommendation</span>
                 </div>
                 <p className="text-emerald-800 leading-relaxed font-medium">
-                  Strong Buy for 4 & 5 BHK sky mansions with delivery horizons between Q4 2026 and Q4 2028.
+                  Strong Buy for 4 & 5 BHK sky mansions with delivery horizons between Q4 2027 and Q4 2028.
                 </p>
               </div>
             </div>
@@ -438,7 +438,7 @@ export const MarketTrendsView: React.FC = () => {
               <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-1">
                 <Calendar className="w-4 h-4 text-amber-600 mx-auto" />
                 <span className="text-[11px] font-bold text-slate-800 block leading-tight">
-                  Q4 2026 - Q4 2028 Window
+                  Q4 2027 - Q4 2028 Window
                 </span>
               </div>
             </div>

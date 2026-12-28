@@ -164,7 +164,7 @@ const GUEST_USER: User = {
 };
 
 const DEFAULT_CONFERENCE: CorporateConference = {
-  id: 'conf-neopolis-summit-2026',
+  id: 'conf-neopolis-summit-2027',
   title: 'Neopolis High-Rise Engineering & RERA Compliance Summit',
   developerName: 'Property Studio Secretariat & Verified Developers',
   projectFocus: 'Kokapet & Neopolis Corridor Infrastructure Master Plan',

@@ -13,7 +13,7 @@ export const UpcomingLiveSessions: React.FC<UpcomingLiveSessionsProps> = ({
   const [reserved, setReserved] = useState(false);
 
   const sessionTitle =
-    conference?.title || 'Q4 2026 Neopolis & Financial District RERA Audit Briefing';
+    conference?.title || 'Q4 2027 Neopolis & Financial District RERA Audit Briefing';
 
   const handleReserve = () => {
     setReserved(true);

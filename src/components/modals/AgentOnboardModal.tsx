@@ -165,7 +165,7 @@ export const AgentOnboardModal: React.FC<AgentOnboardModalProps> = ({ isOpen, on
               {docsUploaded ? (
                 <div className="flex items-center justify-center gap-2 text-emerald-800 text-xs font-semibold">
                   <FileText className="w-4 h-4 text-emerald-600" />
-                  <span>RERA_Certificate_Validated_2026.pdf (1.8 MB attached)</span>
+                  <span>RERA_Certificate_Validated_2027.pdf (1.8 MB attached)</span>
                 </div>
               ) : (
                 <div className="flex flex-col items-center gap-1 text-slate-500 text-xs">

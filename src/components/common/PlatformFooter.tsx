@@ -164,8 +164,12 @@ export const PlatformFooter: React.FC<PlatformFooterProps> = ({
 
         {/* Bottom Row: Minimalist Copyright & Governance Links */}
         <div className="pt-3 border-t border-slate-200/70 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 gap-2.5">
-          <div className="text-center sm:text-left">
-            © 2026 Property Studio Media & Intelligence. All rights reserved.
+          <div className="text-center sm:text-left flex flex-wrap items-center justify-center sm:justify-start gap-x-2 gap-y-1">
+            <span>© 2027 Property Studio Media & Intelligence. All rights reserved.</span>
+            <span className="hidden sm:inline text-slate-300">·</span>
+            <span className="text-[10px] font-mono tracking-[0.14em] uppercase text-slate-400/90">
+              Developed by THEKOLLIGROUP
+            </span>
           </div>
 
           <div className="flex items-center gap-3 flex-wrap justify-center sm:justify-end">

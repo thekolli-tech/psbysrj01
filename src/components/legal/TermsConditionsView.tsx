@@ -31,7 +31,7 @@ export const TermsConditionsView: React.FC = () => {
           Terms & Conditions
         </h1>
         <p className="text-sm text-slate-600 leading-relaxed">
-          Last revised: October 2026 · Governing all access to propertystudio.org and integrated PropTech services
+          Last revised: October 2027 · Governing all access to propertystudio.org and integrated PropTech services
         </p>
         <div className="p-3 bg-amber-50/80 border border-amber-200 rounded-xl text-xs text-amber-900 font-medium">
           <strong>Notice:</strong> These terms govern the current operational functionality of Property Studio. This document is a draft prepared for platform review and requires formal legal and owner review before final commercial publication.

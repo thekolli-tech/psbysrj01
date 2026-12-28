@@ -1,0 +1,27 @@
+# Property Studio by Swamy Reddy Javidi
+
+> Hyderabad's real estate intelligence, TG-RERA & HMDA due diligence, micro-market corridor pricing index, and verified community Q&A platform.
+
+- **Website:** https://psbysrj01.vercel.app/
+- **Principal Advisor & Founder:** Swamy Reddy Javidi
+- **Primary Market:** Hyderabad, Telangana, India
+- **Contact Secretariat:** info@propertystudio.org
+
+## Core Capabilities
+- **Corridor Intelligence (Q4 2027):** Live pricing benchmarks, YoY appreciation, occupancy rates, and 5-year yield estimation across West Hyderabad corridors.
+- **TG-RERA & HMDA Due Diligence:** Verification workflows for building permits, FTL/buffer NOCs, Undivided Share (UDS), and 70% RERA escrow compliance.
+- **Verified Community Q&A:** Moderated discussions and Q&A across buyers, NRIs, RERA advisors, and developers.
+- **Property Studio AI:** Dual-provider real estate assistant (Gemini & OpenAI) grounded in Hyderabad corridor data.
+
+## Key Public Pages
+- [Home & Intelligence Feed](https://psbysrj01.vercel.app/)
+- [Verified Developments](https://psbysrj01.vercel.app/properties)
+- [Market Trends & Insights](https://psbysrj01.vercel.app/insights)
+- [Community Q&A & Circles](https://psbysrj01.vercel.app/communities)
+- [Programs](https://psbysrj01.vercel.app/programs)
+- [Testimonials](https://psbysrj01.vercel.app/testimonials)
+- [About Property Studio](https://psbysrj01.vercel.app/about)
+- [Contact & Secretariat](https://psbysrj01.vercel.app/contact)
+
+## Detailed Reference
+- [Full GEO Knowledge Base](https://psbysrj01.vercel.app/llms-full.txt)

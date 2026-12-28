@@ -31,7 +31,7 @@ export const PrivacyPolicyView: React.FC = () => {
           Privacy Policy
         </h1>
         <p className="text-sm text-slate-600 leading-relaxed">
-          Last revised: October 2026 · Effective across the Property Studio PropTech ecosystem
+          Last revised: October 2027 · Effective across the Property Studio PropTech ecosystem
         </p>
         <div className="p-3 bg-amber-50/80 border border-amber-200 rounded-xl text-xs text-amber-900 font-medium">
           <strong>Notice:</strong> This policy document reflects the actual verified data architecture and platform safeguards of Property Studio. It is marked as a draft requiring formal owner and legal counsel review prior to commercial publication.

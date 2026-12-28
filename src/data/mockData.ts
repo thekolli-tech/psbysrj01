@@ -442,7 +442,7 @@ export const INITIAL_CONSTRUCTION_LOGS: ConstructionLog[] = [
   {
     id: 'log_01',
     propertyId: 'prop_crown_neopolis',
-    date: 'Oct 2, 2026',
+    date: 'Oct 2, 2027',
     milestoneTitle: 'Level 42 Floor Slab Casting Completed (Tower A)',
     description: 'M60 grade high-durability concrete pumping completed for floor slab 42. Cube strength tests verified at 28-day target by SGS Labs. Core structural sheer walls progressing to level 43.',
     progressPercentage: 68,
@@ -453,7 +453,7 @@ export const INITIAL_CONSTRUCTION_LOGS: ConstructionLog[] = [
   {
     id: 'log_02',
     propertyId: 'prop_crown_neopolis',
-    date: 'Sep 18, 2026',
+    date: 'Sep 18, 2027',
     milestoneTitle: 'Facade Double-Glazing Installation on Levels 18 to 28',
     description: 'Unitized structural curtain wall with Saint-Gobain SunBan acoustic and thermal insulated glass installed across south-facing elevation to reduce solar heat gain.',
     progressPercentage: 62,
@@ -464,7 +464,7 @@ export const INITIAL_CONSTRUCTION_LOGS: ConstructionLog[] = [
   {
     id: 'log_03',
     propertyId: 'prop_crown_neopolis',
-    date: 'Aug 29, 2026',
+    date: 'Aug 29, 2027',
     milestoneTitle: 'Underground Stormwater Storage & Dual Plumbing Testing',
     description: 'Hydrostatic pressure test successfully passed across basements 1 through 3. Greywater recycling plant piping hooked up to sewage treatment facility.',
     progressPercentage: 55,
@@ -474,7 +474,7 @@ export const INITIAL_CONSTRUCTION_LOGS: ConstructionLog[] = [
   {
     id: 'log_04',
     propertyId: 'prop_kokapet_pinnacle',
-    date: 'Sep 25, 2026',
+    date: 'Sep 25, 2027',
     milestoneTitle: 'Podium 2 Structural Slab & Ramp Reinforcement Checked',
     description: 'Inspection conducted for post-tensioned tendon placement before concreting. Reinforcement density compliant with structural consultant blueprints.',
     progressPercentage: 44,
@@ -541,10 +541,10 @@ export const INITIAL_MEDIA_ITEMS: MediaItem[] = [];
 
 export const INITIAL_CONFERENCE: CorporateConference = {
   id: 'conf_live_01',
-  title: 'Neopolis High-Rise Layout Launch & Institutional Investor Summit 2026',
+  title: 'Neopolis High-Rise Layout Launch & Institutional Investor Summit 2027',
   developerName: 'Aparna Infra & Consortium Developers',
   projectFocus: 'The Crown Residences & Commercial Sky-Park (Neopolis Phase II)',
-  date: 'October 6, 2026',
+  date: 'October 6, 2027',
   time: 'LIVE BROADCAST (Ongoing)',
   status: 'LIVE',
   attendeesCount: 342,
@@ -592,7 +592,7 @@ export const INITIAL_CONFERENCE: CorporateConference = {
   polls: [
     {
       id: 'poll_01',
-      question: 'What is your primary investment criteria for Neopolis high-rise properties in 2026-2027?',
+      question: 'What is your primary investment criteria for Neopolis high-rise properties in 2027-2027?',
       options: [
         { label: 'Long-term Capital Appreciation (14%+ CAGR)', votes: 184 },
         { label: 'Rental Yield & Corporate Expat Leasing', votes: 76 },
@@ -623,9 +623,9 @@ export const MICRO_MARKET_TRENDS: MicroMarketTrend[] = [
       { quarter: 'Q2 2025', avgRate: 9400 },
       { quarter: 'Q3 2025', avgRate: 10100 },
       { quarter: 'Q4 2025', avgRate: 10750 },
-      { quarter: 'Q1 2026', avgRate: 11250 },
-      { quarter: 'Q2 2026', avgRate: 11500 },
-      { quarter: 'Q3 2026', avgRate: 11800 }
+      { quarter: 'Q1 2027', avgRate: 11250 },
+      { quarter: 'Q2 2027', avgRate: 11500 },
+      { quarter: 'Q3 2027', avgRate: 11800 }
     ]
   },
   {
@@ -645,9 +645,9 @@ export const MICRO_MARKET_TRENDS: MicroMarketTrend[] = [
       { quarter: 'Q2 2025', avgRate: 8900 },
       { quarter: 'Q3 2025', avgRate: 9350 },
       { quarter: 'Q4 2025', avgRate: 9800 },
-      { quarter: 'Q1 2026', avgRate: 10050 },
-      { quarter: 'Q2 2026', avgRate: 10250 },
-      { quarter: 'Q3 2026', avgRate: 10400 }
+      { quarter: 'Q1 2027', avgRate: 10050 },
+      { quarter: 'Q2 2027', avgRate: 10250 },
+      { quarter: 'Q3 2027', avgRate: 10400 }
     ]
   },
   {
@@ -667,9 +667,9 @@ export const MICRO_MARKET_TRENDS: MicroMarketTrend[] = [
       { quarter: 'Q2 2025', avgRate: 6500 },
       { quarter: 'Q3 2025', avgRate: 6900 },
       { quarter: 'Q4 2025', avgRate: 7250 },
-      { quarter: 'Q1 2026', avgRate: 7450 },
-      { quarter: 'Q2 2026', avgRate: 7650 },
-      { quarter: 'Q3 2026', avgRate: 7850 }
+      { quarter: 'Q1 2027', avgRate: 7450 },
+      { quarter: 'Q2 2027', avgRate: 7650 },
+      { quarter: 'Q3 2027', avgRate: 7850 }
     ]
   },
   {
@@ -689,9 +689,9 @@ export const MICRO_MARKET_TRENDS: MicroMarketTrend[] = [
       { quarter: 'Q2 2025', avgRate: 8200 },
       { quarter: 'Q3 2025', avgRate: 8650 },
       { quarter: 'Q4 2025', avgRate: 9000 },
-      { quarter: 'Q1 2026', avgRate: 9250 },
-      { quarter: 'Q2 2026', avgRate: 9450 },
-      { quarter: 'Q3 2026', avgRate: 9650 }
+      { quarter: 'Q1 2027', avgRate: 9250 },
+      { quarter: 'Q2 2027', avgRate: 9450 },
+      { quarter: 'Q3 2027', avgRate: 9650 }
     ]
   }
 ];
@@ -825,7 +825,7 @@ export const INITIAL_DEVELOPER_CLAIMS: DeveloperClaim[] = [
     boardResolutionUrl: 'https://signaturegreens.in/legal/board-resolution-property-studio.pdf',
     planSubscription: 'Enterprise Developer',
     status: 'PENDING',
-    submittedAt: 'Oct 5, 2026'
+    submittedAt: 'Oct 5, 2027'
   }
 ];
 
@@ -836,7 +836,7 @@ export const INITIAL_ASSIGNMENTS: PropertyAdminAssignment[] = [
     adminUserId: 'user_prop_admin_rajiv',
     adminUserName: 'Rajiv Williams',
     adminUserEmail: 'rajiv.williams@thecrown-neopolis.com',
-    assignedAt: 'Aug 1, 2026',
+    assignedAt: 'Aug 1, 2027',
     assignedBySuperAdmin: 'Swamy Reddy Javidi'
   }
 ];
