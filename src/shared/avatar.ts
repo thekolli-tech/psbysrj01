@@ -37,7 +37,7 @@ export const REAL_ESTATE_AVATARS: AnimeAvatarOption[] = [
   { id: 're-vastu-strategist', name: 'Arjun', roleHint: 'Vastu Consultant', url: '/avatars/vastu-consultant.jpg' },
   { id: 're-urban-planner', name: 'Kabir', roleHint: 'Urban Planner', url: '/avatars/urban-planner.jpg' },
   { id: 're-site-engineer', name: 'Dev', roleHint: 'Site Engineer', url: '/avatars/site-engineer.jpg' },
-  { id: 're-consultancy-lead', name: 'Siddharth', roleHint: 'Consultancy Lead', url: '/avatars/consultancy-lead.jpg' }
+  { id: 're-principal-architect', name: 'Ananya', roleHint: 'Principal Architect', url: '/avatars/architect.jpg' }
 ];
 
 export const MAX_AVATAR_BYTES = 2 * 1024 * 1024; // 2 MB
