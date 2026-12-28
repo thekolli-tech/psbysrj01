@@ -175,7 +175,7 @@ export const ProfilePhotoSelector: React.FC<ProfilePhotoSelectorProps> = ({ comp
           </span>
         </div>
 
-        <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
+        <div className={`grid gap-2.5 ${avatarTab === 'REAL_ESTATE' ? 'grid-cols-2 sm:grid-cols-5' : 'grid-cols-4 sm:grid-cols-6'}`}>
           {activeList.map((item) => {
             const isCurrent = currentUser.avatar === item.url;
             return (

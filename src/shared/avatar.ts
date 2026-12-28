@@ -28,18 +28,16 @@ export const ANIME_AVATARS: AnimeAvatarOption[] = [
 ];
 
 export const REAL_ESTATE_AVATARS: AnimeAvatarOption[] = [
-  { id: 're-rera-advisor', name: 'Vikram', roleHint: 'RERA Advisor', url: 'https://api.dicebear.com/7.x/personas/png?seed=VikramRERA&backgroundColor=f6ead0' },
-  { id: 're-principal-architect', name: 'Ananya', roleHint: 'Architect', url: 'https://api.dicebear.com/7.x/personas/png?seed=AnanyaArchitect&backgroundColor=e2e8f0' },
-  { id: 're-tower-developer', name: 'Rohan', roleHint: 'Developer', url: 'https://api.dicebear.com/7.x/personas/png?seed=RohanDeveloper&backgroundColor=dbeafe' },
-  { id: 're-luxury-realtor', name: 'Meera', roleHint: 'Luxury Realtor', url: 'https://api.dicebear.com/7.x/personas/png?seed=MeeraRealtor&backgroundColor=fef3c7' },
-  { id: 're-land-owner', name: 'Surya', roleHint: 'Land Owner', url: 'https://api.dicebear.com/7.x/personas/png?seed=SuryaLandowner&backgroundColor=dcfce7' },
-  { id: 're-interior-stylist', name: 'Kavya', roleHint: 'Interior Stylist', url: 'https://api.dicebear.com/7.x/personas/png?seed=KavyaInterior&backgroundColor=fce7f3' },
-  { id: 're-vastu-strategist', name: 'Arjun', roleHint: 'Vastu Consultant', url: 'https://api.dicebear.com/7.x/notionists/png?seed=ArjunVastu&backgroundColor=f3e8ff' },
-  { id: 're-estate-investor', name: 'Neha', roleHint: 'Investor', url: 'https://api.dicebear.com/7.x/notionists/png?seed=NehaInvestor&backgroundColor=e0f2fe' },
-  { id: 're-urban-planner', name: 'Kabir', roleHint: 'Urban Planner', url: 'https://api.dicebear.com/7.x/notionists/png?seed=KabirPlanner&backgroundColor=ecfccb' },
-  { id: 're-commercial-broker', name: 'Tara', roleHint: 'Commercial CP', url: 'https://api.dicebear.com/7.x/notionists/png?seed=TaraBroker&backgroundColor=ffedd5' },
-  { id: 're-site-engineer', name: 'Dev', roleHint: 'Site Engineer', url: 'https://api.dicebear.com/7.x/avataaars/png?seed=DevEngineer&backgroundColor=f1f5f9' },
-  { id: 're-project-director', name: 'Riya', roleHint: 'Project Lead', url: 'https://api.dicebear.com/7.x/avataaars/png?seed=RiyaDirector&backgroundColor=fef9c3' }
+  { id: 're-rera-advisor', name: 'Vikram', roleHint: 'RERA Advisor', url: '/avatars/rera-advisor.jpg' },
+  { id: 're-luxury-realtor', name: 'Meera', roleHint: 'Luxury Realtor', url: '/avatars/luxury-realtor.jpg' },
+  { id: 're-tower-developer', name: 'Rohan', roleHint: 'Developer', url: '/avatars/developer.jpg' },
+  { id: 're-interior-stylist', name: 'Kavya', roleHint: 'Interior Stylist', url: '/avatars/interior-stylist.jpg' },
+  { id: 're-land-owner', name: 'Surya', roleHint: 'Land Owner', url: '/avatars/land-owner.jpg' },
+  { id: 're-estate-investor', name: 'Neha', roleHint: 'Portfolio Investor', url: '/avatars/investor.jpg' },
+  { id: 're-vastu-strategist', name: 'Arjun', roleHint: 'Vastu Consultant', url: '/avatars/vastu-consultant.jpg' },
+  { id: 're-urban-planner', name: 'Kabir', roleHint: 'Urban Planner', url: '/avatars/urban-planner.jpg' },
+  { id: 're-site-engineer', name: 'Dev', roleHint: 'Site Engineer', url: '/avatars/site-engineer.jpg' },
+  { id: 're-consultancy-lead', name: 'Siddharth', roleHint: 'Consultancy Lead', url: '/avatars/consultancy-lead.jpg' }
 ];
 
 export const MAX_AVATAR_BYTES = 2 * 1024 * 1024; // 2 MB
@@ -55,7 +53,12 @@ export function getSafeAvatar(avatarUrl?: string | null): string {
   if (!avatarUrl || typeof avatarUrl !== 'string') return DEFAULT_AVATAR;
   const clean = avatarUrl.trim();
   if (!clean || clean === 'null' || clean === 'undefined') return DEFAULT_AVATAR;
-  if (!clean.startsWith('http://') && !clean.startsWith('https://') && !clean.startsWith('data:image/')) {
+  if (
+    !clean.startsWith('http://') &&
+    !clean.startsWith('https://') &&
+    !clean.startsWith('data:image/') &&
+    !/^\/avatars\/[a-z0-9-]+\.(?:jpg|jpeg|png|webp)$/i.test(clean)
+  ) {
     return DEFAULT_AVATAR;
   }
   return clean;
@@ -92,6 +95,11 @@ export function validateAvatarUpload(input: unknown): AvatarValidationResult {
       valid: false,
       error: 'SVG and vector formats are not permitted for profile photos. Please upload a JPEG, PNG, WebP, or GIF.'
     };
+  }
+
+  // Allow curated local real-estate character avatars under /avatars/*.jpg|png|webp
+  if (/^\/avatars\/[a-z0-9-]+\.(?:jpg|jpeg|png|webp)$/i.test(raw)) {
+    return { valid: true, avatar: raw };
   }
 
   // Handle standard HTTPS image URLs (e.g. Unsplash, CDN)
