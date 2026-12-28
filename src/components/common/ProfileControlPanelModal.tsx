@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useApp } from '../../context/AppContext';
 import { isPropertySeeker } from '../../shared/policy';
-import { getSafeAvatar, DEFAULT_AVATAR, ANIME_AVATARS } from '../../shared/avatar';
+import { getSafeAvatar, DEFAULT_AVATAR, ANIME_AVATARS, REAL_ESTATE_AVATARS } from '../../shared/avatar';
 import { prepareAvatarUpload, validateAvatarFile } from '../../lib/avatarUpload';
 import {
   User,
@@ -573,7 +573,7 @@ export const ProfileControlPanelModal: React.FC<ProfileControlPanelModalProps> =
                     <span className="text-[10px] text-slate-400">12 stylized profiles</span>
                   </div>
                   <div className="grid grid-cols-6 sm:grid-cols-6 gap-2 pt-1">
-                    {ANIME_AVATARS.map((item) => {
+                    {[...REAL_ESTATE_AVATARS, ...ANIME_AVATARS].map((item) => {
                       const isCurrent = currentUser.avatar === item.url;
                       return (
                         <button

@@ -4,6 +4,7 @@ import { Property } from '../../types';
 import { PropertyCategorySelect } from '../properties/PropertyCategorySelect';
 import { PropertyDetailModal } from '../properties/PropertyDetailModal';
 import { getSafeAvatar, DEFAULT_AVATAR } from '../../shared/avatar';
+import { ProfilePhotoSelector } from '../common/ProfilePhotoSelector';
 import { CommunityFeed } from '../authenticated/CommunityFeed';
 import { PostComposer, ComposerMode } from '../authenticated/PostComposer';
 import {
@@ -786,21 +787,21 @@ export const UserDashboard: React.FC<{ initialMode?: 'FEED' | 'WORKSPACE' }> = (
   return (
     <div className="space-y-4">
         {/* View Mode Switcher Header Pill */}
-        <div className="bg-white border border-slate-200/80 rounded-2xl p-1.5 shadow-2xs flex items-center justify-between">
-          <div className="flex items-center gap-1 w-full sm:w-auto">
+        <div className="liquid-glass rounded-[24px] p-2 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1 bg-white/50 p-1 rounded-2xl border border-white/80 w-full sm:w-auto">
             <button
               type="button"
               onClick={() => {
                 setDashboardViewMode('FEED');
                 setActiveNav('HOME');
               }}
-              className={`flex-1 sm:flex-initial px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+              className={`flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs font-display font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                 dashboardViewMode === 'FEED'
-                  ? 'bg-[#182A3E] text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                  ? 'bg-[#0F1523] text-white shadow-xs'
+                  : 'text-[#5C6473] hover:text-[#0F1523] hover:bg-white/60'
               }`}
             >
-              <MessageSquare className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              <MessageSquare className={`w-3.5 h-3.5 shrink-0 ${dashboardViewMode === 'FEED' ? 'text-[#E8D5A3]' : 'text-[#5C6473]'}`} />
               <span className="truncate">Community Discussions</span>
             </button>
 
@@ -810,19 +811,20 @@ export const UserDashboard: React.FC<{ initialMode?: 'FEED' | 'WORKSPACE' }> = (
                 setDashboardViewMode('WORKSPACE');
                 setActiveNav(activeTab === 'SETTINGS' ? 'MY_PROFILE' : activeTab === 'REQUIREMENTS' ? 'MY_ENQUIRIES' : 'MY_PROFILE');
               }}
-              className={`flex-1 sm:flex-initial px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+              className={`flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs font-display font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                 dashboardViewMode === 'WORKSPACE'
-                  ? 'bg-[#182A3E] text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                  ? 'bg-[#0F1523] text-white shadow-xs'
+                  : 'text-[#5C6473] hover:text-[#0F1523] hover:bg-white/60'
               }`}
             >
-              <Briefcase className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+              <Briefcase className={`w-3.5 h-3.5 shrink-0 ${dashboardViewMode === 'WORKSPACE' ? 'text-[#E8D5A3]' : 'text-[#5C6473]'}`} />
               <span className="truncate">My Workspace & Enquiries</span>
             </button>
           </div>
 
-          <span className="text-[11px] font-semibold text-slate-400 hidden sm:inline px-3 shrink-0">
-            {dashboardViewMode === 'FEED' ? 'Real-Time Intelligence Network' : 'Personal Dashboard'}
+          <span className="hidden sm:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/60 border border-white/85 text-[11px] font-mono font-semibold text-[#0F1523] shrink-0">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span>{dashboardViewMode === 'FEED' ? 'Real-Time Intelligence Network' : 'Personal Dashboard'}</span>
           </span>
         </div>
 
@@ -2617,6 +2619,7 @@ export const UserDashboard: React.FC<{ initialMode?: 'FEED' | 'WORKSPACE' }> = (
       {/* TAB 6: SETTINGS & SECURITY */}
       {activeTab === 'SETTINGS' && (
         <div className="space-y-8 animate-in fade-in duration-150">
+          <ProfilePhotoSelector />
           <div className="grid md:grid-cols-2 gap-6">
             {/* Profile Information */}
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
