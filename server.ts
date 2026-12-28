@@ -17,6 +17,7 @@ import { fileURLToPath } from 'url';
 import {
   type UserRole,
   initDatabase,
+  getSqliteDb,
   isPostgresAuthoritative,
   findUserByEmail,
   findUserById,
@@ -196,6 +197,17 @@ import {
   sendBotApiSmsOtp
 } from './src/server/botApiSms.ts';
 import { isBotApiKeyConfigured } from './src/server/botApiWhatsapp.ts';
+import {
+  CouponOperationError,
+  assignCouponToEligibleUserPostgres,
+  assignCouponToEligibleUserSqlite,
+  getCouponInventorySummaryPostgres,
+  getCouponInventorySummarySqlite,
+  getUserCouponSummaryPostgres,
+  isCouponEligibleRole,
+  redeemCouponPostgres,
+  redeemCouponSqlite
+} from './src/server/coupons.ts';
 import {
   sendWelcomeNotification,
   sendQuestionReplyNotification,
@@ -1996,6 +2008,24 @@ app.post('/api/auth/register', async (req: Request, res: Response): Promise<void
       }
     }
 
+    let assignedCoupon: {
+      id: string;
+      code: string;
+      rewardAmount: number;
+      status: string;
+      assignedAt: string | null;
+      redeemedAt: string | null;
+    } | null = null;
+    if (isCouponEligibleRole(safeRole)) {
+      try {
+        assignedCoupon = isPostgresAuthoritative()
+          ? await assignCouponToEligibleUserPostgres(newUser.id, safeRole)
+          : assignCouponToEligibleUserSqlite(getSqliteDb(), newUser.id, safeRole);
+      } catch (couponErr) {
+        console.warn('[Property Studio Coupon] Assignment skipped during registration:', couponErr);
+      }
+    }
+
     sendWelcomeNotification({
       userId: newUser.id,
       name: newUser.name,
@@ -2006,6 +2036,7 @@ app.post('/api/auth/register', async (req: Request, res: Response): Promise<void
     const { password_hash, salt, ...safeUser } = updatedNewUser;
     res.json({
       success: true,
+      assignedCoupon,
       user: {
         ...safeUser,
         townCity: updatedNewUser.town_city || resolvedTownCity,
@@ -2031,6 +2062,95 @@ app.post('/api/auth/register', async (req: Request, res: Response): Promise<void
       ? err.message
       : 'Registration failed';
     res.status(400).json({ error: message });
+  }
+});
+
+// Promotional Coupon & Promotional Wallet Credits
+app.get('/api/wallet/coupons', requireAuth, async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+  try {
+    const user = await findUserById(req.user.id);
+    if (!user) {
+      res.status(404).json({ error: 'Account not found' });
+      return;
+    }
+    if (isPostgresAuthoritative()) {
+      const summary = await getUserCouponSummaryPostgres(user.id, user.role);
+      res.json({ success: true, ...summary });
+      return;
+    }
+    const db = getSqliteDb();
+    const uRow = db.prepare('SELECT COALESCE(promotional_wallet_balance, 0) AS bal FROM users WHERE id = ?').get(user.id) as { bal?: number } | undefined;
+    const assigned = db.prepare('SELECT id, code, reward_amount, status, assigned_at, redeemed_at FROM promotional_coupons WHERE assigned_user_id = ? LIMIT 1').get(user.id) as any;
+    const redeemed = db.prepare('SELECT id, code, reward_amount, redeemed_at, wallet_tx_ref FROM promotional_coupons WHERE redeemed_by_user_id = ? LIMIT 1').get(user.id) as any;
+    res.json({
+      success: true,
+      couponEligible: isCouponEligibleRole(user.role),
+      promotionalWalletBalance: Number(uRow?.bal || 0),
+      assignedCoupon: assigned
+        ? {
+            id: assigned.id,
+            code: assigned.code,
+            rewardAmount: Number(assigned.reward_amount),
+            status: assigned.status,
+            assignedAt: assigned.assigned_at || null,
+            redeemedAt: assigned.redeemed_at || null,
+          }
+        : null,
+      redeemedCoupon: redeemed
+        ? {
+            id: redeemed.id,
+            code: redeemed.code,
+            rewardAmount: Number(redeemed.reward_amount),
+            redeemedAt: redeemed.redeemed_at || null,
+            walletTxRef: redeemed.wallet_tx_ref || null,
+          }
+        : null,
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err?.message || 'Unable to load promotional coupon details.' });
+  }
+});
+
+app.post('/api/wallet/coupons/redeem', requireAuth, async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+  if (await rejectIfRateLimitedAsync(req, res, 'coupon-redeem', req.user.id)) return;
+  try {
+    const user = await findUserById(req.user.id);
+    if (!user) {
+      res.status(404).json({ error: 'Account not found' });
+      return;
+    }
+    const rawCode = typeof req.body?.code === 'string' ? req.body.code : '';
+    const result = isPostgresAuthoritative()
+      ? await redeemCouponPostgres(user.id, user.role, rawCode)
+      : redeemCouponSqlite(getSqliteDb(), user.id, user.role, rawCode);
+
+    await createAuditLog({
+      actorId: user.id,
+      actorEmail: user.email,
+      actorRole: user.role,
+      action: 'PROMOTIONAL_COUPON_REDEEMED',
+      targetId: result.walletTxRef,
+      details: `Redeemed ${result.code} (+₹${result.rewardAmount} promotional credits)`
+    });
+
+    res.json(result);
+  } catch (err: any) {
+    if (err instanceof CouponOperationError || err?.name === 'CouponOperationError') {
+      res.status(err.statusCode || 400).json({ error: err.message, code: err.code });
+      return;
+    }
+    res.status(500).json({ error: 'Unable to redeem promotional coupon right now.' });
+  }
+});
+
+app.get('/api/admin/coupons/summary', requireSuperAdmin, async (_req: AuthenticatedRequest, res: Response): Promise<void> => {
+  try {
+    const summary = isPostgresAuthoritative()
+      ? await getCouponInventorySummaryPostgres()
+      : getCouponInventorySummarySqlite(getSqliteDb());
+    res.json({ success: true, summary });
+  } catch (err: any) {
+    res.status(500).json({ error: err?.message || 'Unable to load coupon inventory summary.' });
   }
 });
 

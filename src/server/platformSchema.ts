@@ -17,7 +17,8 @@ export const REQUIRED_TABLES = [
   'wallet_ledger',
   'payment_transactions',
   'moderation_actions',
-  'system_metadata'
+  'system_metadata',
+  'promotional_coupons'
 ] as const;
 
 export const POSTGRES_ADDITIVE_SQL = `
@@ -46,6 +47,7 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS company TEXT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS is_restricted SMALLINT DEFAULT 0;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS restricted_reason TEXT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS preferred_language VARCHAR(10) DEFAULT 'en';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS promotional_wallet_balance NUMERIC(14, 2) DEFAULT 0.00;
 ALTER TABLE community_posts ADD COLUMN IF NOT EXISTS post_type VARCHAR(32) DEFAULT 'POST';
 ALTER TABLE community_posts ADD COLUMN IF NOT EXISTS visibility VARCHAR(32) DEFAULT 'PUBLIC';
 ALTER TABLE community_posts ADD COLUMN IF NOT EXISTS poll_options TEXT DEFAULT '[]';
@@ -426,6 +428,25 @@ CREATE TABLE IF NOT EXISTS email_notifications (
 );
 CREATE INDEX IF NOT EXISTS idx_email_notifications_user_id ON email_notifications(user_id);
 CREATE INDEX IF NOT EXISTS idx_email_notifications_status ON email_notifications(status);
+
+CREATE TABLE IF NOT EXISTS promotional_coupons (
+  id VARCHAR(64) PRIMARY KEY,
+  code VARCHAR(32) NOT NULL UNIQUE,
+  reward_amount INTEGER NOT NULL DEFAULT 2000 CHECK (reward_amount > 0),
+  status VARCHAR(16) NOT NULL DEFAULT 'AVAILABLE' CHECK (status IN ('AVAILABLE', 'ASSIGNED', 'REDEEMED')),
+  batch_key VARCHAR(64) NOT NULL DEFAULT 'INITIAL_1000',
+  assigned_user_id VARCHAR(64) REFERENCES users(id) ON DELETE SET NULL,
+  redeemed_by_user_id VARCHAR(64) REFERENCES users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  assigned_at TIMESTAMPTZ,
+  redeemed_at TIMESTAMPTZ,
+  wallet_tx_ref VARCHAR(128)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_promotional_coupons_code ON promotional_coupons(code);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_promotional_coupons_redeemed_user ON promotional_coupons(redeemed_by_user_id) WHERE redeemed_by_user_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_promotional_coupons_status ON promotional_coupons(status);
+CREATE INDEX IF NOT EXISTS idx_promotional_coupons_assigned_user ON promotional_coupons(assigned_user_id);
+CREATE INDEX IF NOT EXISTS idx_promotional_coupons_batch_key ON promotional_coupons(batch_key);
 `;
 
 export const ESSENTIAL_CONFIG_SQL = `
@@ -440,6 +461,7 @@ ON CONFLICT (key) DO NOTHING;
 `;
 
 export const SQLITE_COLUMN_STATEMENTS = [
+  'ALTER TABLE users ADD COLUMN promotional_wallet_balance REAL DEFAULT 0',
   'ALTER TABLE community_posts ADD COLUMN rejection_reason TEXT',
   'ALTER TABLE community_posts ADD COLUMN moderation_note TEXT',
   'ALTER TABLE communities ADD COLUMN suspension_reason TEXT',
@@ -788,6 +810,24 @@ CREATE TABLE IF NOT EXISTS email_notifications (
 );
 CREATE INDEX IF NOT EXISTS idx_sqlite_email_notifications_user_id ON email_notifications(user_id);
 CREATE INDEX IF NOT EXISTS idx_sqlite_email_notifications_status ON email_notifications(status);
+
+CREATE TABLE IF NOT EXISTS promotional_coupons (
+  id TEXT PRIMARY KEY,
+  code TEXT NOT NULL UNIQUE,
+  reward_amount INTEGER NOT NULL DEFAULT 2000 CHECK (reward_amount > 0),
+  status TEXT NOT NULL DEFAULT 'AVAILABLE' CHECK (status IN ('AVAILABLE', 'ASSIGNED', 'REDEEMED')),
+  batch_key TEXT NOT NULL DEFAULT 'INITIAL_1000',
+  assigned_user_id TEXT,
+  redeemed_by_user_id TEXT,
+  created_at TEXT NOT NULL,
+  assigned_at TEXT,
+  redeemed_at TEXT,
+  wallet_tx_ref TEXT
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_sqlite_promotional_coupons_code ON promotional_coupons(code);
+CREATE INDEX IF NOT EXISTS idx_sqlite_promotional_coupons_status ON promotional_coupons(status);
+CREATE INDEX IF NOT EXISTS idx_sqlite_promotional_coupons_assigned_user ON promotional_coupons(assigned_user_id);
+CREATE INDEX IF NOT EXISTS idx_sqlite_promotional_coupons_batch_key ON promotional_coupons(batch_key);
 `;
 
 export function applySqliteAdditiveSchema(database: { exec: (sql: string) => void }): void {

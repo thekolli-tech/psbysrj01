@@ -27,7 +27,9 @@ import {
   PhoneCall,
   PhoneIncoming,
   Sparkles,
-  Loader2
+  Loader2,
+  Copy,
+  Gift
 } from 'lucide-react';
 
 const DEFAULT_SIGNUP_LOCATION = 'Hyderabad, Telangana, India';
@@ -78,6 +80,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
 
   // OTP registration flow state: 'FORM' | 'OTP'
   const [regStep, setRegStep] = useState<'FORM' | 'OTP'>('FORM');
+  const [assignedCouponModal, setAssignedCouponModal] = useState<{ code: string; rewardAmount: number } | null>(null);
+  const [couponCopied, setCouponCopied] = useState(false);
   const [regOtpChannel, setRegOtpChannel] = useState<'email' | 'phone'>('email');
   const [otpDeliveryStatus, setOtpDeliveryStatus] = useState<'SENDING' | 'SUBMITTED' | 'SENT' | 'DELIVERED' | 'FAILED'>('SUBMITTED');
   const [otpMessageId, setOtpMessageId] = useState<string | null>(null);
@@ -893,7 +897,17 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
       } else {
         setActiveView(postLoginDestination(user.role));
       }
-      onClose();
+
+      const assignedCoupon = regResult.data?.assignedCoupon as { code?: string; rewardAmount?: number } | null | undefined;
+      if (assignedCoupon?.code) {
+        setCouponCopied(false);
+        setAssignedCouponModal({
+          code: assignedCoupon.code,
+          rewardAmount: Number(assignedCoupon.rewardAmount || 2000)
+        });
+      } else {
+        onClose();
+      }
 
       // Reset state
       setRegStep('FORM');
@@ -1021,7 +1035,17 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
       } else {
         setActiveView(postLoginDestination(user.role));
       }
-      onClose();
+
+      const assignedCoupon = regResult.data?.assignedCoupon as { code?: string; rewardAmount?: number } | null | undefined;
+      if (assignedCoupon?.code) {
+        setCouponCopied(false);
+        setAssignedCouponModal({
+          code: assignedCoupon.code,
+          rewardAmount: Number(assignedCoupon.rewardAmount || 2000)
+        });
+      } else {
+        onClose();
+      }
 
       // Reset state
       setRegStep('FORM');
@@ -1090,7 +1114,57 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
 
         {/* Modal Body */}
         <div className="p-4 sm:p-5 space-y-3 sm:space-y-3.5 text-xs overflow-y-auto overscroll-contain flex-1">
-          {isLoggedIn ? (
+          {assignedCouponModal ? (
+            <div className="space-y-4 py-2 text-center">
+              <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700 shadow-xs">
+                <Gift className="w-7 h-7" />
+              </div>
+              <div className="space-y-1">
+                <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200">
+                  Registration Complete
+                </span>
+                <h4 className="text-base font-bold text-slate-900">Your Promotional Referral Coupon</h4>
+                <p className="text-xs text-slate-600 max-w-sm mx-auto leading-relaxed">
+                  Share this code with another eligible real estate professional. When they redeem it in their Wallet, they receive{' '}
+                  <strong className="text-slate-900">₹{assignedCouponModal.rewardAmount.toLocaleString('en-IN')}</strong> in promotional credits.
+                </p>
+              </div>
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <div className="text-[10px] font-mono uppercase tracking-widest text-slate-500">Assigned Coupon Code</div>
+                <div className="text-2xl font-mono font-black tracking-wider text-slate-900 select-all">
+                  {assignedCouponModal.code}
+                </div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(assignedCouponModal.code);
+                      setCouponCopied(true);
+                      showToast('Coupon code copied to clipboard!');
+                    } catch {
+                      showToast('Select and copy the coupon code above.');
+                    }
+                  }}
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs transition-colors cursor-pointer"
+                >
+                  {couponCopied ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{couponCopied ? 'Copied!' : 'Copy Coupon Code'}</span>
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setAssignedCouponModal(null);
+                  setCouponCopied(false);
+                  onClose();
+                }}
+                className="w-full py-3 px-4 bg-[#001C38] hover:bg-[#002B54] text-white rounded-xl font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <span>Continue to Platform</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          ) : isLoggedIn ? (
             /* Logged in state */
             <div className="space-y-4">
               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex items-center gap-3">
