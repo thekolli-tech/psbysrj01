@@ -526,11 +526,11 @@ export async function redeemCouponPostgres(
         'This coupon has not been issued to a registered account yet.'
       );
     }
-    if (coupon.assigned_user_id === redeemerUserId) {
+    if (coupon.assigned_user_id !== redeemerUserId) {
       throw new CouponOperationError(
-        400,
-        'SELF_REDEMPTION_FORBIDDEN',
-        'You cannot redeem your own assigned coupon. Share it with another eligible professional.'
+        403,
+        'COUPON_NON_TRANSFERABLE',
+        'This coupon is non-transferable and can only be redeemed by the account it was issued to.'
       );
     }
 
@@ -800,8 +800,8 @@ export function redeemCouponSqlite(
     if (coupon.status !== 'ASSIGNED' || !coupon.assigned_user_id) {
       throw new CouponOperationError(400, 'COUPON_NOT_ASSIGNED', 'This coupon has not been issued to a registered account yet.');
     }
-    if (coupon.assigned_user_id === redeemerUserId) {
-      throw new CouponOperationError(400, 'SELF_REDEMPTION_FORBIDDEN', 'You cannot redeem your own assigned coupon.');
+    if (coupon.assigned_user_id !== redeemerUserId) {
+      throw new CouponOperationError(403, 'COUPON_NON_TRANSFERABLE', 'This coupon is non-transferable and can only be redeemed by the account it was issued to.');
     }
 
     const rewardAmount = Number(coupon.reward_amount || COUPON_REWARD_INR);

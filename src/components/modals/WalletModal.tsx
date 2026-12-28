@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { readApiResponse } from '../../lib/apiResponse';
-import { Wallet, ShieldCheck, ArrowRight, X, CreditCard, Gift, Copy, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Wallet, ShieldCheck, ArrowRight, X, CreditCard, Gift, CheckCircle2, AlertCircle } from 'lucide-react';
 
 interface WalletModalProps {
   isOpen: boolean;
@@ -34,7 +34,6 @@ export const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => 
   const [couponLoading, setCouponLoading] = useState<boolean>(false);
   const [couponError, setCouponError] = useState<string | null>(null);
   const [couponSuccess, setCouponSuccess] = useState<string | null>(null);
-  const [copiedCode, setCopiedCode] = useState<boolean>(false);
 
   const loadCouponState = async () => {
     try {
@@ -149,35 +148,6 @@ export const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => 
               <span className="text-[10px] text-amber-700 font-semibold">Separate from Real Balance</span>
             </div>
           </div>
-
-          {couponState?.assignedCoupon && (
-            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 block">
-                  Your Shareable Coupon (₹{couponState.assignedCoupon.rewardAmount.toLocaleString('en-IN')})
-                </span>
-                <span className="text-sm font-mono font-bold text-slate-900 select-all">
-                  {couponState.assignedCoupon.code}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(couponState.assignedCoupon!.code);
-                    setCopiedCode(true);
-                    showToast?.('Coupon code copied!');
-                  } catch {
-                    showToast?.('Copy the coupon code manually.');
-                  }
-                }}
-                className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-amber-500 text-xs font-semibold text-slate-700 flex items-center gap-1.5 shrink-0 cursor-pointer"
-              >
-                {copiedCode ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-amber-600" />}
-                <span>{copiedCode ? 'Copied' : 'Copy'}</span>
-              </button>
-            </div>
-          )}
 
           {couponState && (
             <div className="p-3.5 rounded-xl border border-slate-200 bg-white space-y-2.5">
