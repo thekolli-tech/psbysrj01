@@ -1123,10 +1123,10 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
                 <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200">
                   Registration Complete
                 </span>
-                <h4 className="text-base font-bold text-slate-900">Your Personal Welcome Coupon</h4>
+                <h4 className="text-base font-bold text-slate-900">Your Joining Bonus Coupon</h4>
                 <p className="text-xs text-slate-600 max-w-sm mx-auto leading-relaxed">
                   Copy this one-time code and redeem it in your <strong>Wallet</strong> to receive{' '}
-                  <strong className="text-slate-900">₹{assignedCouponModal.rewardAmount.toLocaleString('en-IN')}</strong> in promotional credits. This code is strictly for your account and cannot be shared or reused.
+                  <strong className="text-slate-900">₹{assignedCouponModal.rewardAmount.toLocaleString('en-IN')}</strong> in wallet credits. This code is strictly for your account and cannot be shared or reused.
                 </p>
               </div>
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">

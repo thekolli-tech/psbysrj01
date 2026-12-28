@@ -97,6 +97,7 @@ export interface CouponRedeemResult {
   success: boolean;
   code: string;
   rewardAmount: number;
+  walletBalance: number;
   promotionalWalletBalance: number;
   walletTxRef: string;
   issuerUserId: string | null;
@@ -374,8 +375,8 @@ export async function getUserCouponSummaryPostgres(
   role: string
 ): Promise<UserCouponAccountSummary> {
   const [userRes, assignedRes, redeemedRes] = await Promise.all([
-    queryPostgres<{ promotional_wallet_balance: number }>(
-      'SELECT COALESCE(promotional_wallet_balance, 0) AS promotional_wallet_balance FROM users WHERE id = $1',
+    queryPostgres<{ wallet_balance: number }>(
+      'SELECT COALESCE(wallet_balance, 0) AS wallet_balance FROM users WHERE id = $1',
       [userId]
     ),
     queryPostgres<{
@@ -412,7 +413,7 @@ export async function getUserCouponSummaryPostgres(
   const r = redeemedRes.rows[0];
   return {
     couponEligible: isCouponEligibleRole(role),
-    promotionalWalletBalance: Number(userRes.rows[0]?.promotional_wallet_balance || 0),
+    promotionalWalletBalance: Number(userRes.rows[0]?.wallet_balance || 0),
     assignedCoupon: a
       ? {
           id: a.id,
@@ -465,9 +466,9 @@ export async function redeemCouponPostgres(
     const userRes = await client.query<{
       id: string;
       role: string;
-      promotional_wallet_balance: number;
+      wallet_balance: number;
     }>(
-      `SELECT id, role, COALESCE(promotional_wallet_balance, 0) AS promotional_wallet_balance
+      `SELECT id, role, COALESCE(wallet_balance, 0) AS wallet_balance
        FROM users
        WHERE id = $1
        FOR UPDATE`,
@@ -552,28 +553,28 @@ export async function redeemCouponPostgres(
       throw new CouponOperationError(409, 'COUPON_CONFLICT', 'Coupon could not be redeemed due to a concurrent update.');
     }
 
-    const nextPromoBalance =
-      Math.round((Number(userRes.rows[0].promotional_wallet_balance || 0) + rewardAmount) * 100) / 100;
+    const nextWalletBalance =
+      Math.round((Number(userRes.rows[0].wallet_balance || 0) + rewardAmount) * 100) / 100;
 
-    // Credit promotional_wallet_balance ONLY (real-money wallet_balance remains untouched; issuer gets no reward)
+    // Credit usable wallet_balance directly as joining bonus
     await client.query(
       `UPDATE users
-       SET promotional_wallet_balance = $1,
+       SET wallet_balance = $1,
            updated_at = $2
        WHERE id = $3`,
-      [nextPromoBalance, redeemedAt, redeemerUserId]
+      [nextWalletBalance, redeemedAt, redeemerUserId]
     );
 
     await client.query(
       `INSERT INTO wallet_ledger (
          id, user_id, entry_type, amount, balance_after,
          reference_type, reference_id, idempotency_key, status, created_at
-       ) VALUES ($1, $2, 'PROMOTIONAL_COUPON_CREDIT', $3, $4, 'PROMOTIONAL_COUPON', $5, $6, 'POSTED', $7)`,
+       ) VALUES ($1, $2, 'JOINING_BONUS_COUPON', $3, $4, 'PROMOTIONAL_COUPON', $5, $6, 'POSTED', $7)`,
       [
         walletTxRef,
         redeemerUserId,
         rewardAmount,
-        nextPromoBalance,
+        nextWalletBalance,
         coupon.id,
         `coupon_redeem:${coupon.id}`,
         redeemedAt,
@@ -585,7 +586,8 @@ export async function redeemCouponPostgres(
       success: true,
       code: coupon.code,
       rewardAmount,
-      promotionalWalletBalance: nextPromoBalance,
+      walletBalance: nextWalletBalance,
+      promotionalWalletBalance: nextWalletBalance,
       walletTxRef,
       issuerUserId: coupon.assigned_user_id,
       redeemedAt: redeemedAt.toISOString(),
@@ -776,7 +778,7 @@ export function redeemCouponSqlite(
   db.exec('BEGIN IMMEDIATE');
   try {
     const user = db
-      .prepare('SELECT id, role, COALESCE(promotional_wallet_balance, 0) AS promotional_wallet_balance FROM users WHERE id = ?')
+      .prepare('SELECT id, role, COALESCE(wallet_balance, 0) AS wallet_balance FROM users WHERE id = ?')
       .get(redeemerUserId);
     if (!user) throw new CouponOperationError(404, 'USER_NOT_FOUND', 'Account not found.');
     if (!isCouponEligibleRole(user.role)) {
@@ -819,21 +821,22 @@ export function redeemCouponSqlite(
       throw new CouponOperationError(409, 'COUPON_CONFLICT', 'Concurrent coupon redemption conflict.');
     }
 
-    const nextPromoBalance = Math.round((Number(user.promotional_wallet_balance || 0) + rewardAmount) * 100) / 100;
-    db.prepare('UPDATE users SET promotional_wallet_balance = ? WHERE id = ?').run(nextPromoBalance, redeemerUserId);
+    const nextWalletBalance = Math.round((Number(user.wallet_balance || 0) + rewardAmount) * 100) / 100;
+    db.prepare('UPDATE users SET wallet_balance = ? WHERE id = ?').run(nextWalletBalance, redeemerUserId);
     db.prepare(
       `INSERT INTO wallet_ledger (
          id, user_id, entry_type, amount, balance_after,
          reference_type, reference_id, idempotency_key, status, created_at
-       ) VALUES (?, ?, 'PROMOTIONAL_COUPON_CREDIT', ?, ?, 'PROMOTIONAL_COUPON', ?, ?, 'POSTED', ?)`
-    ).run(walletTxRef, redeemerUserId, rewardAmount, nextPromoBalance, coupon.id, `coupon_redeem:${coupon.id}`, redeemedAt);
+       ) VALUES (?, ?, 'JOINING_BONUS_COUPON', ?, ?, 'PROMOTIONAL_COUPON', ?, ?, 'POSTED', ?)`
+    ).run(walletTxRef, redeemerUserId, rewardAmount, nextWalletBalance, coupon.id, `coupon_redeem:${coupon.id}`, redeemedAt);
 
     db.exec('COMMIT');
     return {
       success: true,
       code: coupon.code,
       rewardAmount,
-      promotionalWalletBalance: nextPromoBalance,
+      walletBalance: nextWalletBalance,
+      promotionalWalletBalance: nextWalletBalance,
       walletTxRef,
       issuerUserId: coupon.assigned_user_id,
       redeemedAt,

@@ -26,7 +26,7 @@ interface CouponAccountState {
 }
 
 export const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
-  const { currentUser, topUpWallet, showToast } = useApp();
+  const { currentUser, topUpWallet, showToast, login } = useApp();
   const [selectedAmount, setSelectedAmount] = useState<number>(3000);
   const [customAmount, setCustomAmount] = useState<string>('');
   const [couponState, setCouponState] = useState<CouponAccountState | null>(null);
@@ -94,9 +94,13 @@ export const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => 
         throw new Error(parsed.error || (parsed.data?.error as string) || 'Unable to redeem coupon.');
       }
       const reward = Number(parsed.data.rewardAmount || 2000);
-      setCouponSuccess(`₹${reward.toLocaleString('en-IN')} promotional credits added to your account!`);
+      const nextBalance = Number(parsed.data.walletBalance ?? (Number(currentUser.walletBalance || 0) + reward));
+      if (login && currentUser) {
+        login({ ...currentUser, walletBalance: nextBalance });
+      }
+      setCouponSuccess(`₹${reward.toLocaleString('en-IN')} joining bonus added to your wallet balance!`);
       setCouponInput('');
-      showToast?.(`Redeemed coupon ${code} (+₹${reward.toLocaleString('en-IN')} promotional credits)`);
+      showToast?.(`Redeemed coupon ${code} (+₹${reward.toLocaleString('en-IN')} wallet credits)`);
       await loadCouponState();
     } catch (err: any) {
       setCouponError(err?.message || 'Unable to redeem coupon.');
@@ -128,24 +132,18 @@ export const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => 
         </div>
 
         <div className="p-4 sm:p-6 space-y-4 sm:space-y-5 overflow-y-auto flex-1">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-              <span className="text-[11px] text-slate-500 font-medium block">Real-Money Balance</span>
-              <div className="text-xl font-extrabold text-slate-900 font-mono-numbers mt-0.5">
-                ₹{Number(currentUser.walletBalance || 0).toLocaleString('en-IN')}
+          <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 flex items-center justify-between">
+            <div>
+              <span className="text-xs text-slate-500 font-medium">Available Balance</span>
+              <div className="text-2xl font-extrabold text-slate-900 font-mono-numbers">
+                ₹{Number(couponState?.promotionalWalletBalance ?? currentUser.walletBalance ?? 0).toLocaleString('en-IN')}
               </div>
-              <span className="text-[10px] text-amber-700 font-semibold">Lead Credits</span>
             </div>
-
-            <div className="bg-amber-50/70 p-3.5 rounded-xl border border-amber-200/80">
-              <span className="text-[11px] text-amber-800 font-medium flex items-center gap-1">
-                <Gift className="w-3 h-3" />
-                <span>Promotional Credits</span>
+            <div className="text-right">
+              <span className="text-[11px] text-amber-700 font-semibold bg-amber-100 px-2 py-0.5 rounded">
+                Verified Account
               </span>
-              <div className="text-xl font-extrabold text-slate-900 font-mono-numbers mt-0.5">
-                ₹{Number(couponState?.promotionalWalletBalance || 0).toLocaleString('en-IN')}
-              </div>
-              <span className="text-[10px] text-amber-700 font-semibold">Separate from Real Balance</span>
+              <p className="text-[11px] text-slate-500 mt-1">Lead Credits</p>
             </div>
           </div>
 
@@ -154,21 +152,21 @@ export const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => 
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                   <Gift className="w-3.5 h-3.5 text-amber-600" />
-                  <span>Redeem Promotional Coupon</span>
+                  <span>Redeem Joining Bonus Coupon</span>
                 </span>
                 <span className="text-[10px] font-mono text-slate-500">₹2,000 Credit</span>
               </div>
 
               {!couponState.couponEligible ? (
                 <p className="text-[11px] text-slate-500">
-                  Property Seeker accounts are excluded from promotional coupon generation and redemption.
+                  Property Seeker accounts are excluded from joining bonus coupon redemption.
                 </p>
               ) : couponState.redeemedCoupon ? (
                 <div className="text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg p-2.5 flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>
                     Redeemed <strong className="font-mono">{couponState.redeemedCoupon.code}</strong> (+₹
-                    {couponState.redeemedCoupon.rewardAmount.toLocaleString('en-IN')} promotional credits)
+                    {couponState.redeemedCoupon.rewardAmount.toLocaleString('en-IN')} wallet credits)
                   </span>
                 </div>
               ) : (

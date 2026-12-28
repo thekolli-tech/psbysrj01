@@ -122,13 +122,13 @@ test('coupon lifecycle: seed 1,000, assign to eligible user, exclude Property Se
   const redeemRes = redeemCouponSqlite(db, 'u_owner', 'RERA_AGENT', assignedOwner.code);
   assert.equal(redeemRes.success, true);
   assert.equal(redeemRes.rewardAmount, 2000);
+  assert.equal(redeemRes.walletBalance, 2000);
   assert.equal(redeemRes.promotionalWalletBalance, 2000);
   assert.match(redeemRes.walletTxRef, /^promo_cpn_/);
 
-  // Real-money wallet_balance untouched; promotional_wallet_balance credited
-  const ownerRow = db.prepare('SELECT wallet_balance, promotional_wallet_balance FROM users WHERE id = ?').get('u_owner') as any;
-  assert.equal(Number(ownerRow.wallet_balance), 0);
-  assert.equal(Number(ownerRow.promotional_wallet_balance), 2000);
+  // Wallet balance credited directly as usable joining bonus
+  const ownerRow = db.prepare('SELECT wallet_balance FROM users WHERE id = ?').get('u_owner') as any;
+  assert.equal(Number(ownerRow.wallet_balance), 2000);
 
   // Owner cannot redeem the same coupon again (one-time usable)
   assert.throws(
@@ -144,7 +144,7 @@ test('coupon lifecycle: seed 1,000, assign to eligible user, exclude Property Se
 
   // Verify ledger entry
   const ledgerRow = db.prepare('SELECT entry_type, amount, reference_type FROM wallet_ledger WHERE id = ?').get(redeemRes.walletTxRef) as any;
-  assert.equal(ledgerRow.entry_type, 'PROMOTIONAL_COUPON_CREDIT');
+  assert.equal(ledgerRow.entry_type, 'JOINING_BONUS_COUPON');
   assert.equal(Number(ledgerRow.amount), 2000);
   assert.equal(ledgerRow.reference_type, 'PROMOTIONAL_COUPON');
 });
