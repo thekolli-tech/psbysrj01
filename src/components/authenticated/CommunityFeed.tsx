@@ -72,16 +72,16 @@ export const CommunityFeed: React.FC<CommunityFeedProps> = ({
     return data;
   };
 
-  const handleFollowPost = async (postId: string) => {
-    const response = await fetch(`/api/community/posts/${postId}/follow`, {
+  const handleFollowAuthor = async (authorId: string, authorName?: string) => {
+    const response = await fetch(`/api/users/${encodeURIComponent(authorId)}/follow`, {
       method: 'POST'
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-      showToast(data.error || 'Could not update follow status.');
-      throw new Error(data.error || 'Could not update follow status.');
+      showToast(data.error || 'Could not update profile follow status.');
+      throw new Error(data.error || 'Could not update profile follow status.');
     }
-    showToast(data.following ? 'Following this discussion.' : 'Unfollowed this discussion.');
+    showToast(data.following ? `Following ${authorName || 'profile'}.` : `Unfollowed ${authorName || 'profile'}.`);
     return data;
   };
 
@@ -288,7 +288,7 @@ export const CommunityFeed: React.FC<CommunityFeedProps> = ({
                   onOpenDetail={id => setSelectedDiscussionId(id)}
                   onUpvote={onUpvotePost}
                   onVote={handleVotePost}
-                  onFollow={handleFollowPost}
+                  onFollowAuthor={handleFollowAuthor}
                   onBookmark={onBookmarkPost}
                   onShare={onSharePost}
                   isBookmarked={isBookmarked}
@@ -302,7 +302,7 @@ export const CommunityFeed: React.FC<CommunityFeedProps> = ({
                 onOpenDetail={id => setSelectedDiscussionId(id)}
                 onUpvote={onUpvotePost}
                 onVote={handleVotePost}
-                onFollow={handleFollowPost}
+                onFollowAuthor={handleFollowAuthor}
                 onBookmark={onBookmarkPost}
                 onShare={onSharePost}
                 onReport={onReportPost}

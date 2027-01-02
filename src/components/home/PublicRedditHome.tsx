@@ -458,7 +458,7 @@ export const PublicRedditHome: React.FC<PublicRedditHomeProps> = ({
                             onOpenDetail={handleOpenDetail}
                             onUpvote={() => handleActionRequiringAuth('upvote this question')}
                             onVote={() => handleActionRequiringAuth('vote on this question')}
-                            onFollow={() => handleActionRequiringAuth('follow this question')}
+                            onFollowAuthor={() => handleActionRequiringAuth('follow this profile')}
                             onBookmark={() => handleActionRequiringAuth('bookmark this question')}
                             onShare={p => showToast(`Discussion shared: ${p.title}`)}
                           />
@@ -472,7 +472,7 @@ export const PublicRedditHome: React.FC<PublicRedditHomeProps> = ({
                           onOpenDetail={handleOpenDetail}
                           onUpvote={() => handleActionRequiringAuth('upvote this discussion')}
                           onVote={() => handleActionRequiringAuth('vote on this discussion')}
-                          onFollow={() => handleActionRequiringAuth('follow this discussion')}
+                          onFollowAuthor={() => handleActionRequiringAuth('follow this profile')}
                           onBookmark={() => handleActionRequiringAuth('save this discussion')}
                           onShare={p => showToast(`Discussion shared: ${p.title}`)}
                         />

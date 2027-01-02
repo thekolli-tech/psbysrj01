@@ -21,7 +21,7 @@ interface QuestionCardProps {
   onOpenDetail: (postId: string) => void;
   onUpvote?: (postId: string) => void;
   onVote?: (postId: string, nextVote: 1 | -1 | 0) => Promise<{ agreeCount?: number; disagreeCount?: number; userVote?: number } | void> | void;
-  onFollow?: (postId: string) => Promise<{ following?: boolean } | void> | void;
+  onFollowAuthor?: (authorId: string, authorName?: string) => Promise<{ following?: boolean } | void> | void;
   onBookmark?: (postId: string) => void;
   onShare?: (post: CommunityPost) => void;
   isBookmarked?: boolean;
@@ -46,7 +46,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
   onOpenDetail,
   onUpvote,
   onVote,
-  onFollow,
+  onFollowAuthor,
   onBookmark,
   onShare,
   isBookmarked = false
@@ -54,14 +54,14 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
   const computedScore = (post.agreeCount ?? post.upvotes ?? 0) - (post.disagreeCount ?? 0);
   const [localVote, setLocalVote] = useState<number>(post.userVote || 0);
   const [localScore, setLocalScore] = useState<number>(computedScore);
-  const [isFollowing, setIsFollowing] = useState<boolean>(Boolean((post as any).isFollowing));
+  const [isFollowingAuthor, setIsFollowingAuthor] = useState<boolean>(Boolean((post as any).isFollowingAuthor));
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     setLocalVote(post.userVote || 0);
     setLocalScore((post.agreeCount ?? post.upvotes ?? 0) - (post.disagreeCount ?? 0));
-    setIsFollowing(Boolean((post as any).isFollowing));
-  }, [post.id, post.userVote, post.agreeCount, post.disagreeCount, post.upvotes, (post as any).isFollowing]);
+    setIsFollowingAuthor(Boolean((post as any).isFollowingAuthor));
+  }, [post.id, post.userVote, post.agreeCount, post.disagreeCount, post.upvotes, (post as any).isFollowingAuthor]);
 
   const answersCount = post.commentsCount || (post as any).replies?.length || 0;
   const repliesList = Array.isArray((post as any).replies) ? (post as any).replies : [];
@@ -106,16 +106,16 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
 
   const handleFollowClick = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!onFollow) return;
-    const prev = isFollowing;
-    setIsFollowing(!prev);
+    if (!onFollowAuthor || !post.authorId) return;
+    const prev = isFollowingAuthor;
+    setIsFollowingAuthor(!prev);
     try {
-      const res = await onFollow(post.id);
+      const res = await onFollowAuthor(post.authorId, post.authorName);
       if (res && typeof res === 'object' && typeof res.following === 'boolean') {
-        setIsFollowing(res.following);
+        setIsFollowingAuthor(res.following);
       }
     } catch {
-      setIsFollowing(prev);
+      setIsFollowingAuthor(prev);
     }
   };
 
@@ -282,46 +282,6 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
       {/* Reddit-Style Rounded Action Bar (No Repost Button) */}
       <div className="flex items-center justify-between pt-2.5 border-t border-white/70 text-xs pl-1.5">
         <div className="flex items-center gap-2">
-          {/* Unified Vote Pill [ ⇧ Score ⇩ ] */}
-          <div
-            onClick={e => e.stopPropagation()}
-            className={`inline-flex items-center h-[34px] rounded-full px-1 border backdrop-blur-md transition-colors ${
-              localVote === 1
-                ? 'liquid-gold-pill text-[#664607]'
-                : localVote === -1
-                ? 'bg-indigo-100/75 border-indigo-200/85 text-indigo-800'
-                : 'bg-white/65 border-white/85 text-[#0F1523] shadow-2xs'
-            }`}
-          >
-            <button
-              type="button"
-              onClick={e => handleVote(e, 1)}
-              className={`p-1.5 rounded-full transition-colors cursor-pointer ${
-                localVote === 1 ? 'text-[#664607]' : 'text-[#5C6473] hover:text-[#664607]'
-              }`}
-              title="Upvote"
-              aria-label="Upvote"
-            >
-              <ArrowBigUp className="w-4 h-4 fill-current" />
-            </button>
-
-            <span className="px-1.5 text-xs font-mono font-semibold tabular-nums">
-              {localScore}
-            </span>
-
-            <button
-              type="button"
-              onClick={e => handleVote(e, -1)}
-              className={`p-1.5 rounded-full transition-colors cursor-pointer ${
-                localVote === -1 ? 'text-indigo-700' : 'text-[#5C6473] hover:text-indigo-700'
-              }`}
-              title="Downvote"
-              aria-label="Downvote"
-            >
-              <ArrowBigDown className="w-4 h-4 fill-current" />
-            </button>
-          </div>
-
           {/* Comment Count Pill [ 💬 Count ] */}
           <button
             type="button"
@@ -336,24 +296,24 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
             <span className="font-mono font-semibold tabular-nums">{answersCount}</span>
           </button>
 
-          {/* Follow Question Pill */}
-          {onFollow && (
+          {/* Follow Author Profile Pill */}
+          {onFollowAuthor && post.authorId && (
             <button
               type="button"
               onClick={handleFollowClick}
               className={`inline-flex items-center gap-1.5 h-[34px] px-3.5 rounded-full font-semibold cursor-pointer transition-colors border backdrop-blur-md shadow-2xs ${
-                isFollowing
+                isFollowingAuthor
                   ? 'liquid-gold-pill text-[#664607]'
                   : 'bg-white/65 hover:bg-white/90 border-white/85 text-[#0F1523]'
               }`}
-              title={isFollowing ? 'Unfollow question' : 'Follow question'}
+              title={isFollowingAuthor ? `Unfollow ${post.authorName || 'profile'}` : `Follow ${post.authorName || 'profile'}`}
             >
-              {isFollowing ? (
+              {isFollowingAuthor ? (
                 <BellRing className="w-3.5 h-3.5 text-[#664607]" />
               ) : (
                 <BellPlus className="w-3.5 h-3.5 text-[#5C6473]" />
               )}
-              <span>{isFollowing ? 'Following' : 'Follow'}</span>
+              <span>{isFollowingAuthor ? 'Following' : 'Follow'}</span>
             </button>
           )}
 
