@@ -52,8 +52,8 @@ test('Search catalog matches Aparna Zenon and Sadguna Properties (exact & partia
 });
 
 test('Hyderabad real estate companies and projects database supports company & project search', () => {
-  assert.ok(HYDERABAD_REAL_ESTATE_COMPANIES.length >= 18);
-  assert.ok(HYDERABAD_REAL_ESTATE_PROJECTS.length >= 30);
+  assert.ok(HYDERABAD_REAL_ESTATE_COMPANIES.length >= 40);
+  assert.ok(HYDERABAD_REAL_ESTATE_PROJECTS.length >= 90);
 
   const myHome = HYDERABAD_REAL_ESTATE_COMPANIES.find(c =>
     matchesSearchQuery('My Home', c.name, c.shortName, c.overview)

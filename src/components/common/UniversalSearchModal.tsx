@@ -272,7 +272,7 @@ export const UniversalSearchModal: React.FC<UniversalSearchModalProps> = ({
         )
       );
 
-      matchedCompanies.slice(0, activeCategory === 'ALL' ? 4 : 15).forEach(company => {
+      matchedCompanies.slice(0, activeCategory === 'ALL' ? 6 : 60).forEach(company => {
         pushUnique({
           id: `hyderabad-company-${company.id}`,
           category: 'COMPANIES',
@@ -295,7 +295,7 @@ export const UniversalSearchModal: React.FC<UniversalSearchModalProps> = ({
         matchesSearchQuery(q, p.name, p.developerName, p.corridor, p.microMarket, p.propertyType, p.configuration, p.highlights)
       );
 
-      matchedHydProjects.slice(0, activeCategory === 'ALL' ? 5 : 15).forEach(proj => {
+      matchedHydProjects.slice(0, activeCategory === 'ALL' ? 6 : 60).forEach(proj => {
         const parentCompany = HYDERABAD_REAL_ESTATE_COMPANIES.find(c => c.id === proj.developerId) || null;
         pushUnique({
           id: `hyd-proj-${proj.id}`,
