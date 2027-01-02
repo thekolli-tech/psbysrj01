@@ -1,4 +1,9 @@
 import { GoogleGenAI } from '@google/genai';
+import {
+  HYDERABAD_REAL_ESTATE_COMPANIES,
+  HYDERABAD_REAL_ESTATE_PROJECTS
+} from '../shared/hyderabadRealEstateDb.ts';
+import { matchesSearchQuery } from '../shared/searchCatalog.ts';
 
 export type AiProviderPreference = 'auto' | 'openai' | 'gemini';
 
@@ -99,9 +104,51 @@ export function getConfiguredAiProviders() {
   };
 }
 
+function formatHyderabadDirectoryForPrompt(userMessage: string): string {
+  const matchedCompanies = HYDERABAD_REAL_ESTATE_COMPANIES.filter(c =>
+    matchesSearchQuery(userMessage, c.name, c.shortName, c.headquarters, c.category, c.overview, ...c.corridors, ...c.projects.map(p => p.name))
+  );
+  const matchedProjects = HYDERABAD_REAL_ESTATE_PROJECTS.filter(p =>
+    matchesSearchQuery(userMessage, p.name, p.developerName, p.corridor, p.microMarket, p.propertyType, p.configuration)
+  );
+
+  const benchmarkLines = Object.entries(CORRIDOR_FACTS).map(
+    ([name, f]) => `- ${name}: ${f.avgPrice} (${f.yoy}, ${f.yieldPct}) — ${f.note}`
+  );
+
+  const detailedCompanyLines = (matchedCompanies.length > 0 ? matchedCompanies : HYDERABAD_REAL_ESTATE_COMPANIES.slice(0, 12)).map(
+    c =>
+      `- ${c.name} (Est. ${c.foundedYear}, HQ: ${c.headquarters}) | ${c.category}\n  Overview: ${c.overview}\n  RERA: ${c.reraTrackRecord}\n  Corridors: ${c.corridors.join(', ')}\n  Projects: ${c.projects
+        .map(p => `${p.name} [${p.microMarket} | ${p.propertyType} | ${p.configuration} | ${p.status}]`)
+        .join('; ')}`
+  );
+
+  const allCompaniesIndex = HYDERABAD_REAL_ESTATE_COMPANIES.map(
+    c => `${c.name} (${c.projects.map(p => p.name).join(', ')})`
+  ).join(' | ');
+
+  const matchedProjectLines = matchedProjects.slice(0, 12).map(
+    p => `- ${p.name} by ${p.developerName} | ${p.microMarket} (${p.corridor}) | ${p.propertyType} | ${p.configuration} | Status: ${p.status} — ${p.highlights}`
+  );
+
+  return [
+    '=== HYDERABAD CORRIDOR PRICING BENCHMARKS (Q4 2027) ===',
+    ...benchmarkLines,
+    '',
+    '=== HYDERABAD REAL ESTATE COMPANIES & PROJECTS DATABASE ===',
+    ...(matchedProjectLines.length > 0 ? ['Directly Matched Projects:', ...matchedProjectLines, ''] : []),
+    'Detailed Company Profiles:',
+    ...detailedCompanyLines,
+    '',
+    `Full Indexed Hyderabad Companies & Projects (${HYDERABAD_REAL_ESTATE_COMPANIES.length} companies, ${HYDERABAD_REAL_ESTATE_PROJECTS.length} projects):`,
+    allCompaniesIndex,
+    '=== END HYDERABAD DIRECTORY ==='
+  ].join('\n');
+}
+
 function formatCatalogForPrompt(catalog?: AiCatalogSnapshot): string {
   if (!catalog) {
-    return 'PROPERTY STUDIO CATALOG: No live properties, communities, or programs are currently loaded.';
+    return 'PROPERTY STUDIO LIVE LISTINGS: No direct seller listings currently loaded.';
   }
 
   const propLines =
@@ -113,7 +160,7 @@ function formatCatalogForPrompt(catalog?: AiCatalogSnapshot): string {
               `- [Property] ${p.title} | Location: ${p.location || 'Hyderabad'} | Type: ${p.propertyType || 'Residential'} | Price: ${p.price || (p.pricePerSqft ? `₹${p.pricePerSqft}/sft` : 'On Request')}${p.developerName ? ` | Developer: ${p.developerName}` : ''}`
           )
           .join('\n')
-      : '- None currently published in Property Studio Properties.';
+      : '- No direct seller/developer listings currently published.';
 
   const commLines =
     catalog.communities.length > 0
@@ -146,8 +193,8 @@ function formatCatalogForPrompt(catalog?: AiCatalogSnapshot): string {
       : '- None currently published.';
 
   return [
-    '=== PROPERTY STUDIO LIVE CATALOG (STRICT ALLOWLIST) ===',
-    'Properties / Developments:',
+    '=== PROPERTY STUDIO LIVE LISTINGS & COMMUNITY ===',
+    'Direct Platform Listings:',
     propLines,
     '',
     'Approved Communities:',
@@ -158,23 +205,25 @@ function formatCatalogForPrompt(catalog?: AiCatalogSnapshot): string {
     '',
     'Media & Academy Programs:',
     mediaLines,
-    '=== END OF PROPERTY STUDIO CATALOG ==='
+    '=== END OF LIVE LISTINGS ==='
   ].join('\n');
 }
 
-function buildSystemPrompt(corridor: string, catalog?: AiCatalogSnapshot): string {
+function buildSystemPrompt(corridor: string, userMessage: string, catalog?: AiCatalogSnapshot): string {
   const fact = CORRIDOR_FACTS[corridor] || CORRIDOR_FACTS['Hyderabad'];
   return [
-    'You are Property Studio AI, the private real estate intelligence assistant inside Property Studio by Swamy Reddy Javidi.',
+    'You are Property Studio AI, a natural, warm, and deeply knowledgeable real estate intelligence assistant inside Property Studio (founded by Swamy Reddy Javidi).',
     `Active Corridor Context: ${corridor} (Avg ${fact.avgPrice}, ${fact.yoy}, ${fact.yieldPct}).`,
     `Corridor Brief: ${fact.note}`,
     '',
-    'STRICT RECOMMENDATION & GROUNDING RULES (NON-NEGOTIABLE):',
-    '1. ONLY recommend properties, projects, communities, discussions, programs, and media that appear verbatim in the "PROPERTY STUDIO LIVE CATALOG" below.',
-    '2. NEVER invent, guess, or recommend external properties, external real estate projects, external builders, or third-party portals (e.g., do NOT suggest external projects not in the catalog).',
-    '3. If the user asks for a property/project/item that is NOT in the Property Studio Live Catalog, explicitly state that no matching listing is currently available in Property Studio, show the closest matching items from the Property Studio Live Catalog if any exist, and suggest submitting a Property Requirement (/requirements) or booking a 1:1 Desk consultation with Swamy Reddy Javidi.',
-    '4. For TG-RERA and HMDA legal checklists, keep guidance general and procedural without inventing fake RERA numbers.',
-    '5. Never mention internal AI model names or API providers.',
+    'HOW TO RESPOND:',
+    '1. Speak naturally, clearly, and conversationally — never sound robotic or repeat boilerplate disclaimers like "no matching listing is currently available in the catalog".',
+    '2. Answer comprehensive questions on EVERYTHING related to real estate: Hyderabad developers & their projects, current micro-market pricing (₹/sq.ft, yields, appreciation), TG-RERA & HMDA/DTCP compliance, FTL/buffer NOCs, UDS, carpet vs super built-up area, home loans, stamp duty & registration, Vastu, NRI investments, rental yields, and commercial/residential strategy.',
+    '3. Use the HYDERABAD REAL ESTATE COMPANIES & PROJECTS DATABASE and CORRIDOR PRICING BENCHMARKS below to provide accurate details about Hyderabad builders (including Sadguna Properties, Aparna Constructions, My Home Group, Rajapushpa, Prestige, Brigade, Sumadhura, etc.), their projects, configurations, micro-markets, statuses, and indicative corridor pricing.',
+    '4. When Property Studio has direct published listings in PROPERTY STUDIO LIVE LISTINGS, highlight those with their exact listed price/rate/RERA details. If a user asks about a builder or project from the Hyderabad directory that does not currently have an active direct seller listing on the platform, naturally give them the full company/project/pricing intelligence first, and optionally mention they can submit a Property Requirement (/requirements) or book a 1:1 Desk with Swamy Reddy Javidi for live inventory.',
+    '5. Never fabricate specific TG-RERA registration numbers if not provided in the context, and never mention internal AI model names or API providers.',
+    '',
+    formatHyderabadDirectoryForPrompt(userMessage),
     '',
     formatCatalogForPrompt(catalog)
   ].join('\n');
@@ -201,7 +250,7 @@ async function callGemini(
     .map(turn => `${turn.role === 'user' ? 'User' : 'Assistant'}: ${turn.content}`)
     .join('\n');
 
-  const systemPrompt = buildSystemPrompt(corridor, catalog);
+  const systemPrompt = buildSystemPrompt(corridor, message, catalog);
   const prompt = transcript
     ? `${systemPrompt}\n\nConversation so far:\n${transcript}\n\nUser: ${message}`
     : `${systemPrompt}\n\nUser: ${message}`;
@@ -237,7 +286,7 @@ async function callOpenAI(
   const model = process.env.OPENAI_MODEL?.trim() || 'gpt-4o-mini';
 
   const messages = [
-    { role: 'system', content: buildSystemPrompt(corridor, catalog) },
+    { role: 'system', content: buildSystemPrompt(corridor, message, catalog) },
     ...history.slice(-8).map(t => ({ role: t.role, content: t.content })),
     { role: 'user', content: message }
   ];
@@ -300,7 +349,17 @@ function buildLocalCorridorFallback(
       lines.push(`  - ${p.title} (${p.location || 'Hyderabad'})`);
     }
   } else {
-    lines.push('• No public property listings are currently published in Property Studio. Submit a Property Requirement (/requirements) for curated matching.');
+    const matchedCompanies = HYDERABAD_REAL_ESTATE_COMPANIES.filter(c =>
+      matchesSearchQuery(message, c.name, c.shortName, c.overview, ...c.corridors, ...c.projects.map(p => p.name))
+    );
+    if (matchedCompanies.length > 0) {
+      for (const c of matchedCompanies.slice(0, 3)) {
+        lines.push(`• ${c.name} (Est. ${c.foundedYear}, HQ: ${c.headquarters}): ${c.overview}`);
+        lines.push(`  Projects: ${c.projects.map(p => `${p.name} (${p.microMarket} · ${p.configuration} · ${p.status})`).join('; ')}`);
+      }
+    } else {
+      lines.push(`• Hyderabad Directory: ${HYDERABAD_REAL_ESTATE_COMPANIES.length} developers and ${HYDERABAD_REAL_ESTATE_PROJECTS.length} projects indexed across West, Central, North, South & East Hyderabad.`);
+    }
   }
 
   if (commList.length > 0) {

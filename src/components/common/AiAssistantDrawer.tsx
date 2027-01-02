@@ -275,7 +275,7 @@ export const AiAssistantDrawer: React.FC<AiAssistantDrawerProps> = ({
                 type="text"
                 value={input}
                 onChange={e => setInput(e.target.value)}
-                placeholder={`Ask about Property Studio listings in ${corridor}...`}
+                placeholder={`Ask about Hyderabad builders, projects, pricing, RERA, or real estate...`}
                 maxLength={2000}
                 className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#121826] border border-slate-200 dark:border-white/10 text-xs text-[#0E131F] dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#B4842A]"
               />
