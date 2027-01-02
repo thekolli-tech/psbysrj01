@@ -4,6 +4,7 @@ import { queryPostgres } from './postgres.ts';
 import { getListing } from './commerce.ts';
 import { isPublicListing } from '../shared/policy.ts';
 import { REVIEW_ENTITY_LISTING, type RequirementInput } from '../shared/requirementReview.ts';
+import { isInbuiltReviewEntityId } from '../shared/searchCatalog.ts';
 
 function id(prefix: string): string {
   return `${prefix}_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
@@ -166,6 +167,7 @@ function presentOwn(row: any): OwnReview {
 }
 
 async function approvedListing(entityId: string): Promise<boolean> {
+  if (isInbuiltReviewEntityId(entityId)) return true;
   const listing = await getListing(entityId);
   return Boolean(listing && isPublicListing(listing.publicationStatus));
 }

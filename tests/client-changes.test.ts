@@ -236,4 +236,10 @@ test('End-to-end HTTP verification: search, numeric budget, concurrent voting, a
   const uFollow2 = await api('POST', `/api/users/${seeker.id}/follow`, undefined, peerCookie);
   assert.equal(uFollow2.status, 200);
   assert.equal(uFollow2.json.following, false);
+
+  // 5. Inbuilt Hyderabad review entities (no "Project not found." 404)
+  for (const entityId of ['entity_proj_aparna_zenon', 'entity_stakeholder_swamy_reddy', 'entity_loc_kokapet_neopolis', 'proj-myhome-sayuk']) {
+    const revGet = await api('GET', `/api/reviews?entityType=LISTING&entityId=${entityId}`);
+    assert.equal(revGet.status, 200, `Expected 200 for inbuilt entity ${entityId}, got ${revGet.status}`);
+  }
 });

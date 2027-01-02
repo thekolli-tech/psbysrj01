@@ -12,6 +12,7 @@ import {
 } from '../shared/policy.ts';
 import { revealAllowedAfterPayment } from './commerce.ts';
 import { readRequirementInput, readReviewEdit, readReviewInput } from '../shared/requirementReview.ts';
+import { isInbuiltReviewEntityId } from '../shared/searchCatalog.ts';
 import {
   createRequirement,
   createReview,
@@ -696,7 +697,8 @@ export function registerPlatformRoutes(app: Express, guards: { requireAuth: Guar
       }
       const listing = await getListing(entityId);
       const admin = req.user?.role === 'SUPER_ADMIN';
-      if (!listing || (!isPublicListing(listing.publicationStatus) && !admin)) {
+      const isInbuilt = isInbuiltReviewEntityId(entityId);
+      if (!isInbuilt && (!listing || (!isPublicListing(listing.publicationStatus) && !admin))) {
         res.status(404).json({ error: 'Project not found.' });
         return;
       }
