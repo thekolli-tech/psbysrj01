@@ -10,7 +10,6 @@ import { TrendingDiscussions } from '../authenticated/TrendingDiscussions';
 import { UpcomingLiveSessions } from '../authenticated/UpcomingLiveSessions';
 import { PostComposer, ComposerMode } from '../authenticated/PostComposer';
 import { AdvisorHorizonBanner } from '../common/AdvisorHorizonBanner';
-import { HyderabadMarketTicker } from '../common/HyderabadMarketTicker';
 import { ThreadDrawer } from '../common/ThreadDrawer';
 import { PublicUserProfileModal } from '../common/PublicUserProfileModal';
 import { CorridorPulseCard } from '../common/CorridorPulseCard';
@@ -193,9 +192,8 @@ export const PublicRedditHome: React.FC<PublicRedditHomeProps> = ({
 
   return (
     <div className="min-h-screen bg-transparent text-[#0E131F] dark:text-slate-100 flex flex-col font-sans w-full relative z-10">
-      <HyderabadMarketTicker />
       {/* MAIN 3-COLUMN ARCHITECTURAL LAYOUT */}
-      <main className="flex-1 w-full max-w-[1920px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-5">
+      <main className="flex-1 w-full max-w-[1920px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 pt-3 pb-5">
         <div className="flex items-start justify-between gap-6 xl:gap-8 w-full">
           {/* COLUMN 1: LEFT NAVIGATION RAIL */}
           <div className="hidden lg:flex flex-col gap-4 shrink-0 sticky top-20">

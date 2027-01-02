@@ -11,7 +11,6 @@ import { TrendingDiscussions } from './TrendingDiscussions';
 import { UpcomingLiveSessions } from './UpcomingLiveSessions';
 import { ProfessionalRecommendations } from './ProfessionalRecommendations';
 import { CorridorPulseCard } from '../common/CorridorPulseCard';
-import { HyderabadMarketTicker } from '../common/HyderabadMarketTicker';
 import { ThreadDrawer } from '../common/ThreadDrawer';
 import { UniversalSearchModal } from '../common/UniversalSearchModal';
 import { MobileSocialSection } from '../common/MobileSocialSection';
@@ -145,10 +144,8 @@ export const AuthenticatedAppLayout: React.FC<AuthenticatedAppLayoutProps> = ({
         onToggleMobileMenu={() => setMobileSidebarOpen(!mobileSidebarOpen)}
       />
 
-      <HyderabadMarketTicker />
-
       {/* 2. Main Three-Column Application Container (Full horizontal space utilization) */}
-      <main className="flex-1 mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 pt-3 sm:pt-6 pb-24 lg:pb-8 w-full max-w-[1920px]">
+      <main className="flex-1 mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 pt-2 sm:pt-3 pb-24 lg:pb-8 w-full max-w-[1920px]">
         <div className="flex items-start justify-between gap-6 xl:gap-8 w-full">
           {/* Left Navigation Sidebar (Desktop sticky / collapsible; hidden in full-width Admin Console) */}
           {activeView !== 'ADMIN' && (
