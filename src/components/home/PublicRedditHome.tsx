@@ -5,14 +5,12 @@ import { DiscussionCard } from '../authenticated/DiscussionCard';
 import { QuestionCard } from '../authenticated/QuestionCard';
 import { LeftSidebar } from '../authenticated/LeftSidebar';
 import { TopicRecommendations } from '../authenticated/TopicRecommendations';
-import { SuggestedCommunities } from '../authenticated/SuggestedCommunities';
 import { TrendingDiscussions } from '../authenticated/TrendingDiscussions';
 import { UpcomingLiveSessions } from '../authenticated/UpcomingLiveSessions';
 import { PostComposer, ComposerMode } from '../authenticated/PostComposer';
 import { AdvisorHorizonBanner } from '../common/AdvisorHorizonBanner';
 import { ThreadDrawer } from '../common/ThreadDrawer';
 import { PublicUserProfileModal } from '../common/PublicUserProfileModal';
-import { CorridorPulseCard } from '../common/CorridorPulseCard';
 import {
   Flame,
   Clock,
@@ -482,19 +480,9 @@ export const PublicRedditHome: React.FC<PublicRedditHomeProps> = ({
 
           {/* COLUMN 3: RIGHT INTELLIGENCE SIDEBAR */}
           <aside className="hidden xl:flex flex-col gap-4 w-[320px] 2xl:w-[360px] shrink-0 sticky top-20">
-            <CorridorPulseCard />
-
             <TopicRecommendations
               selectedTopic={selectedTopic}
               onSelectTopic={t => setSelectedTopic(t)}
-            />
-
-            <SuggestedCommunities
-              communities={communities}
-              onSelectCommunity={id => setActiveView('COMMUNITY', `/communities/${id}`)}
-              onJoinCommunity={joinCommunity}
-              onLeaveCommunity={leaveCommunity}
-              onViewAll={() => setActiveView('COMMUNITY', '/communities')}
             />
 
             <TrendingDiscussions
