@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, ShieldCheck } from 'lucide-react';
 import { DiscussionDetailView } from '../community/DiscussionDetailView';
@@ -38,10 +39,10 @@ export const ThreadDrawer: React.FC<ThreadDrawerProps> = ({
     return () => window.removeEventListener('keydown', handleEsc);
   }, [postId, onClose]);
 
-  return (
+  const content = (
     <AnimatePresence>
       {postId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-6">
+        <div className="fixed inset-0 z-[90] flex items-center justify-center p-2.5 sm:p-6">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -96,4 +97,5 @@ export const ThreadDrawer: React.FC<ThreadDrawerProps> = ({
       )}
     </AnimatePresence>
   );
+  return typeof document !== 'undefined' ? createPortal(content, document.body) : content;
 };
