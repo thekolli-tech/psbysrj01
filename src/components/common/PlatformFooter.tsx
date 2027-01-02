@@ -43,7 +43,7 @@ export const PlatformFooter: React.FC<PlatformFooterProps> = ({
         hasBottomNav ? 'pb-32 md:pb-20 lg:pb-12' : 'pb-28 md:pb-14 lg:pb-10'
       } ${className}`}
     >
-      <div className="max-w-7xl mx-auto space-y-4 md:pr-44 lg:pr-52">
+      <div className="max-w-7xl mx-auto space-y-4">
         {/* Top Row: Brand Logo, Secretariat Contact & Social Links */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           {/* Brand Logo & Direct Secretariat Links */}
@@ -162,17 +162,19 @@ export const PlatformFooter: React.FC<PlatformFooterProps> = ({
           </div>
         </div>
 
-        {/* Bottom Row: Minimalist Copyright & Governance Links */}
-        <div className="pt-3 border-t border-slate-200/70 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 gap-2.5">
-          <div className="text-center sm:text-left flex flex-wrap items-center justify-center sm:justify-start gap-x-2 gap-y-1">
+        {/* Bottom Row: Minimalist Copyright, Centered Watermark & Governance Links */}
+        <div className="pt-3 border-t border-slate-200/70 grid grid-cols-1 lg:grid-cols-3 items-center text-[11px] text-slate-500 gap-2.5">
+          <div className="text-center lg:text-left">
             <span>© 2027 Property Studio Media & Intelligence. All rights reserved.</span>
-            <span className="hidden sm:inline text-slate-300">·</span>
+          </div>
+
+          <div className="text-center">
             <span className="text-[10px] font-mono tracking-[0.14em] uppercase text-slate-400/90">
               Developed by THEKOLLIGROUP
             </span>
           </div>
 
-          <div className="flex items-center gap-3 flex-wrap justify-center sm:justify-end">
+          <div className="flex items-center gap-3 flex-wrap justify-center lg:justify-end">
             <button
               type="button"
               onClick={() => handleNav('ABOUT')}
@@ -214,19 +216,6 @@ export const PlatformFooter: React.FC<PlatformFooterProps> = ({
                 >
                   <LifeBuoy className="w-3 h-3" />
                   <span>Support Desk</span>
-                </button>
-              </>
-            )}
-            {onReplayIntro && (
-              <>
-                <span className="text-slate-300">·</span>
-                <button
-                  type="button"
-                  onClick={onReplayIntro}
-                  className="hover:text-[#B49029] text-slate-600 hover:underline cursor-pointer transition-colors"
-                  title="Watch Cinematic Intro Animation"
-                >
-                  <span>🎬 Watch Intro</span>
                 </button>
               </>
             )}
