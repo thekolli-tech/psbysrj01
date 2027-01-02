@@ -11,7 +11,6 @@ import { UniversalSearchModal } from './components/common/UniversalSearchModal';
 import { AuthenticatedAppLayout } from './components/authenticated/AuthenticatedAppLayout';
 import { HomeHero } from './components/home/HomeHero';
 import { PropertyList } from './components/properties/PropertyList';
-import { SupportDeskButton } from './components/support/SupportDeskButton';
 import { AiAssistantDrawer } from './components/common/AiAssistantDrawer';
 import { CinematicIntro } from './components/common/CinematicIntro';
 import { canAccessProfessionalSurface, isPropertySeeker } from './shared/policy';
@@ -127,8 +126,13 @@ const AppContent: React.FC = () => {
 
   React.useEffect(() => {
     const openAi = () => setAiAssistantOpen(true);
+    const openSupport = () => setSupportOpen(true);
     window.addEventListener('ps:open-ai', openAi);
-    return () => window.removeEventListener('ps:open-ai', openAi);
+    window.addEventListener('ps:open-support', openSupport);
+    return () => {
+      window.removeEventListener('ps:open-ai', openAi);
+      window.removeEventListener('ps:open-support', openSupport);
+    };
   }, []);
 
   // Remove scroller in APK version & standalone mobile modes
@@ -628,28 +632,9 @@ const AppContent: React.FC = () => {
 
       {/* Mobile navigation is integrated directly into the sticky top MobileHeader drawer */}
 
-      {/* Floating Ask AI Concierge Icon Button */}
-      {!aiAssistantOpen && (
-        <button
-          type="button"
-          onClick={() => setAiAssistantOpen(true)}
-          className="fixed bottom-32 md:bottom-[72px] right-3.5 sm:right-5 z-40 w-11 h-11 flex items-center justify-center bg-gradient-to-br from-[#CFA13B] to-[#B4842A] hover:brightness-105 text-[#0E131F] rounded-full shadow-lg border border-[#E5C983] active:scale-95 transition-all cursor-pointer"
-          title="Ask Property Studio AI (OpenAI & Gemini)"
-          aria-label="Ask Property Studio AI"
-        >
-          <Sparkles className="w-5 h-5" />
-        </button>
-      )}
-
       <AiAssistantDrawer
         isOpen={aiAssistantOpen}
         onClose={() => setAiAssistantOpen(false)}
-      />
-
-      {/* Official Property Studio Support Desk Drawer & Floating Button */}
-      <SupportDeskButton
-        onClick={() => setSupportOpen(true)}
-        isOpen={supportOpen}
       />
 
       {supportOpen && (

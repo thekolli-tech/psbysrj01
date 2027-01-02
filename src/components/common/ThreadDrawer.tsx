@@ -41,22 +41,22 @@ export const ThreadDrawer: React.FC<ThreadDrawerProps> = ({
   return (
     <AnimatePresence>
       {postId && (
-        <div className="fixed inset-0 z-50 flex justify-end">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-6">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#111622]/45 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#111622]/55 backdrop-blur-xs"
           />
 
           <motion.div
-            initial={{ x: '100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: '100%' }}
-            transition={{ type: 'spring', stiffness: 360, damping: 34 }}
-            className="relative z-10 w-full max-w-2xl liquid-glass rounded-none sm:rounded-l-[24px] h-full flex flex-col overflow-hidden"
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 12 }}
+            transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+            className="relative z-10 w-full max-w-3xl liquid-glass rounded-[24px] max-h-[90dvh] flex flex-col overflow-hidden shadow-2xl"
           >
             <div className="flex items-center justify-between px-5 py-3.5 bg-white/65 backdrop-blur-md border-b border-white/80 shrink-0">
               <div className="flex items-center gap-2">

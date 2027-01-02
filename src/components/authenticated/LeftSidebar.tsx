@@ -21,7 +21,8 @@ import {
   Plus,
   ChevronDown,
   Info,
-  Sparkles
+  Sparkles,
+  LifeBuoy
 } from 'lucide-react';
 export type { NavItemKey };
 
@@ -175,6 +176,18 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                 <Sparkles className="w-4 h-4 shrink-0 text-[#B4842A]" />
                 <span className="truncate">Ask AI</span>
               </div>
+            </button>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent('ps:open-support'))}
+              className="relative w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium text-[#5C6473] hover:text-[#0F1523] hover:bg-white/50 transition-colors duration-150 cursor-pointer"
+              title="Property Studio Official Support Desk"
+            >
+              <div className="relative z-10 flex items-center gap-2.5 min-w-0">
+                <LifeBuoy className="w-4 h-4 shrink-0 text-[#B4842A]" />
+                <span className="truncate">Support Desk</span>
+              </div>
+              <span className="relative z-10 w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
             </button>
           </nav>
         </div>
