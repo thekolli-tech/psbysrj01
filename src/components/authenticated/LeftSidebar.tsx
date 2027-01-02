@@ -152,7 +152,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
         {/* GROUP 1: FEEDS */}
         <div>
           <div className="px-3 py-1 text-[10px] font-bold font-mono uppercase tracking-[0.16em] text-[#B4842A]">
-            01 / FEEDS
+            <span className="normal-case">ps/</span> FEEDS
           </div>
           <nav className="space-y-0.5 mt-1">
             {feedsList.map(item => renderNavButton(item, isFeedActive(item.key)))}
@@ -162,7 +162,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
         {/* GROUP 2: STUDIO */}
         <div className="pt-2.5 border-t border-[#E7E4DC]">
           <div className="px-3 py-1 text-[10px] font-bold font-mono uppercase tracking-[0.16em] text-[#B4842A]">
-            02 / STUDIO
+            <span className="normal-case">ps/</span> STUDIO
           </div>
           <nav className="space-y-0.5 mt-1">
             {studioList.map(item => renderNavButton(item, isFeedActive(item.key)))}
@@ -199,7 +199,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
             onClick={() => setWorkspacesExpanded(prev => !prev)}
             className="w-full px-3 py-1 flex items-center justify-between text-[10px] font-bold font-mono uppercase tracking-[0.16em] text-[#B4842A] hover:text-[#9D731B] cursor-pointer"
           >
-            <span>03 / WORKSPACES</span>
+            <span><span className="normal-case">ps/</span> WORKSPACES</span>
             <ChevronDown
               className={`w-3.5 h-3.5 transition-transform duration-200 ${workspacesExpanded ? 'rotate-0' : '-rotate-90'}`}
             />
