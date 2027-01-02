@@ -83,7 +83,7 @@ export const PlatformFooter: React.FC<PlatformFooterProps> = ({
           </div>
 
           {/* Official Social Media Channels (6 Verified Icons) */}
-          <div className="flex flex-wrap items-center justify-center gap-2 shrink-0 relative z-10">
+          <div className="flex flex-wrap items-center justify-center gap-2 shrink-0">
             {/* 1. WhatsApp Channel */}
             <a
               href="https://whatsapp.com/channel/0029VbDqFrPATRSnJ2S9x10t"

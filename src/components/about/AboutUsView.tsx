@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Sparkles,
   FileCheck,
@@ -409,12 +410,12 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
         INTERACTIVE POPUP MODAL (LIGHT THEME WITH LOGO NAVY & GOLD COLORS)
         ========================================================================
       */}
-      {activeNode && (
+      {activeNode && typeof document !== 'undefined' && createPortal(
         <div
           role="dialog"
           aria-modal="true"
           onClick={() => setActiveNode(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-200"
+          className="fixed inset-0 z-[90] flex items-center justify-center p-4 sm:p-6 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-200"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -878,7 +879,6 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
                               </div>
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-center gap-2">
-                                  <span className="font-mono font-bold text-[11px] text-[#B49029]">{item.num}.</span>
                                   <strong className="font-display text-xs sm:text-sm text-[#182A3E]">{item.title}</strong>
                                 </div>
                                 <p className="text-[11.5px] sm:text-xs text-slate-600 mt-0.5 leading-relaxed">
@@ -927,7 +927,6 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
                               </div>
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-center gap-2">
-                                  <span className="font-mono font-bold text-[11px] text-[#B49029]">{item.num}.</span>
                                   <strong className="font-display text-xs sm:text-sm text-[#182A3E]">{item.title}</strong>
                                 </div>
                                 <p className="text-[11.5px] sm:text-xs text-slate-600 mt-0.5 leading-relaxed">
@@ -992,7 +991,8 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
