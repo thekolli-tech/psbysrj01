@@ -301,32 +301,35 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           )}
 
-          {/* Advisory Wallet Balance Pill: ₹ 0 + */}
-          <button
-            type="button"
-            onClick={onOpenWalletModal}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FBF5E4] hover:bg-[#F6EAD0] border border-[#E8D5A3] text-[#111622] text-xs font-bold transition-all cursor-pointer shadow-2xs shrink-0"
-            title="Advisory Wallet Balance & Top Up"
-            aria-label="Wallet Credit Balance"
-          >
-            <Wallet className="w-3.5 h-3.5 text-[#B88924] shrink-0" />
-            <span className="font-mono font-semibold">
-              ₹ {isLoggedIn ? walletBalance.toLocaleString('en-IN') : '0'}
-            </span>
-            <span className="text-[11px] font-black text-[#B88924]">+</span>
-          </button>
+          {/* Advisory Wallet Balance Pill & Notification Indicator (Only when logged in) */}
+          {isLoggedIn && (
+            <>
+              <button
+                type="button"
+                onClick={onOpenWalletModal}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FBF5E4] hover:bg-[#F6EAD0] border border-[#E8D5A3] text-[#111622] text-xs font-bold transition-all cursor-pointer shadow-2xs shrink-0"
+                title="Advisory Wallet Balance & Top Up"
+                aria-label="Wallet Credit Balance"
+              >
+                <Wallet className="w-3.5 h-3.5 text-[#B88924] shrink-0" />
+                <span className="font-mono font-semibold">
+                  ₹ {walletBalance.toLocaleString('en-IN')}
+                </span>
+                <span className="text-[11px] font-black text-[#B88924]">+</span>
+              </button>
 
-          {/* Notification Indicator */}
-          <button
-            type="button"
-            onClick={() => (isLoggedIn ? setActiveView('DASHBOARD') : onOpenLoginModal())}
-            className="relative p-2 rounded-xl bg-[#F9F8F5] hover:bg-white border border-[#E7E4DC] hover:border-[#E8D5A3] text-[#111622] transition-colors cursor-pointer shrink-0"
-            title="Intelligence Alerts & Notifications"
-            aria-label="Notifications"
-          >
-            <Bell className="w-4 h-4 text-[#5C6473]" />
-            <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#B88924] ring-2 ring-white" />
-          </button>
+              <button
+                type="button"
+                onClick={() => setActiveView('DASHBOARD')}
+                className="relative p-2 rounded-xl bg-[#F9F8F5] hover:bg-white border border-[#E7E4DC] hover:border-[#E8D5A3] text-[#111622] transition-colors cursor-pointer shrink-0"
+                title="Intelligence Alerts & Notifications"
+                aria-label="Notifications"
+              >
+                <Bell className="w-4 h-4 text-[#5C6473]" />
+                <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#B88924] ring-2 ring-white" />
+              </button>
+            </>
+          )}
 
           {/* User Sign In / Role-Switcher Avatar */}
           {!isLoggedIn ? (
