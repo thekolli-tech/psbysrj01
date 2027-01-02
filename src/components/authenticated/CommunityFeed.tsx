@@ -7,6 +7,7 @@ import { QuestionCard } from './QuestionCard';
 import { ComposerMode } from './PostComposer';
 import { AdvisorHorizonBanner } from '../common/AdvisorHorizonBanner';
 import { ThreadDrawer } from '../common/ThreadDrawer';
+import { PublicUserProfileModal } from '../common/PublicUserProfileModal';
 import { getSafeAvatar, DEFAULT_AVATAR } from '../../shared/avatar';
 import {
   HelpCircle,
@@ -57,6 +58,7 @@ export const CommunityFeed: React.FC<CommunityFeedProps> = ({
   const [activeTab, setActiveTab] = useState<FeedTabType>('FOR_YOU');
   const [selectedCategory, setSelectedCategory] = useState<string>(initialTopicFilter);
   const [selectedDiscussionId, setSelectedDiscussionId] = useState<string | null>(null);
+  const [profileUserId, setProfileUserId] = useState<string | null>(null);
 
   const handleVotePost = async (postId: string, nextVote: 1 | -1 | 0) => {
     const response = await fetch(`/api/community/posts/${postId}/vote`, {
@@ -289,6 +291,7 @@ export const CommunityFeed: React.FC<CommunityFeedProps> = ({
                   onUpvote={onUpvotePost}
                   onVote={handleVotePost}
                   onFollowAuthor={handleFollowAuthor}
+                  onOpenAuthorProfile={id => setProfileUserId(id)}
                   onBookmark={onBookmarkPost}
                   onShare={onSharePost}
                   isBookmarked={isBookmarked}
@@ -303,6 +306,7 @@ export const CommunityFeed: React.FC<CommunityFeedProps> = ({
                 onUpvote={onUpvotePost}
                 onVote={handleVotePost}
                 onFollowAuthor={handleFollowAuthor}
+                onOpenAuthorProfile={id => setProfileUserId(id)}
                 onBookmark={onBookmarkPost}
                 onShare={onSharePost}
                 onReport={onReportPost}
@@ -315,12 +319,23 @@ export const CommunityFeed: React.FC<CommunityFeedProps> = ({
       <ThreadDrawer
         postId={selectedDiscussionId}
         onClose={() => setSelectedDiscussionId(null)}
+        onOpenUserProfile={id => {
+          if (id) setProfileUserId(id);
+        }}
         currentUser={currentUser}
         isLoggedIn={true}
         allPosts={posts}
         showToast={showToast}
         refreshPosts={refreshPosts}
         repostDiscussion={repostDiscussion}
+      />
+      <PublicUserProfileModal
+        userId={profileUserId}
+        onClose={() => setProfileUserId(null)}
+        isLoggedIn={Boolean(currentUser?.id && currentUser.id !== 'guest')}
+        currentUserId={currentUser?.id}
+        onOpenPost={id => setSelectedDiscussionId(id)}
+        showToast={showToast}
       />
     </div>
   );

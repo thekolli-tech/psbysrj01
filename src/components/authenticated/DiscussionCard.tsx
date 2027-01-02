@@ -31,6 +31,7 @@ interface DiscussionCardProps {
   onUpvote?: (postId: string) => void;
   onVote?: (postId: string, nextVote: 1 | -1 | 0) => Promise<{ agreeCount?: number; disagreeCount?: number; userVote?: number } | void> | void;
   onFollowAuthor?: (authorId: string, authorName?: string) => Promise<{ following?: boolean } | void> | void;
+  onOpenAuthorProfile?: (authorId: string) => void;
   onBookmark?: (postId: string) => void;
   onShare?: (post: CommunityPost) => void;
   onReport?: (post: CommunityPost) => void;
@@ -59,6 +60,7 @@ export const DiscussionCard: React.FC<DiscussionCardProps> = ({
   onUpvote,
   onVote,
   onFollowAuthor,
+  onOpenAuthorProfile,
   onBookmark,
   onShare,
   onReport,
@@ -222,14 +224,24 @@ export const DiscussionCard: React.FC<DiscussionCardProps> = ({
       {/* Top Metadata Row: Category Badge, Author, Timestamp, Bookmark */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <img
-            src={getSafeAvatar(post.attachments?.[0]?.url ? undefined : undefined) || DEFAULT_AVATAR}
-            alt={post.authorName || 'User'}
-            className="w-8 h-8 rounded-full object-cover bg-[#F9F8F5] border border-[#E7E4DC] shrink-0"
-            onError={e => {
-              (e.currentTarget as HTMLImageElement).src = DEFAULT_AVATAR;
+          <button
+            type="button"
+            onClick={e => {
+              e.stopPropagation();
+              if (post.authorId) onOpenAuthorProfile?.(post.authorId);
             }}
-          />
+            className="shrink-0 cursor-pointer rounded-full hover:ring-2 hover:ring-[#B88924]/50 transition-all"
+            title={`View ${post.authorName || 'member'}'s profile`}
+          >
+            <img
+              src={getSafeAvatar(post.attachments?.[0]?.url ? undefined : undefined) || DEFAULT_AVATAR}
+              alt={post.authorName || 'User'}
+              className="w-8 h-8 rounded-full object-cover bg-[#F9F8F5] border border-[#E7E4DC]"
+              onError={e => {
+                (e.currentTarget as HTMLImageElement).src = DEFAULT_AVATAR;
+              }}
+            />
+          </button>
 
           <div className="min-w-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#5C6473]">
             <span
@@ -251,9 +263,17 @@ export const DiscussionCard: React.FC<DiscussionCardProps> = ({
 
             <span className="text-[#E7E4DC]">•</span>
 
-            <span className="font-semibold text-[#111622] truncate">
+            <button
+              type="button"
+              onClick={e => {
+                e.stopPropagation();
+                if (post.authorId) onOpenAuthorProfile?.(post.authorId);
+              }}
+              className="font-semibold text-[#111622] hover:text-[#B88924] hover:underline truncate cursor-pointer transition-colors"
+              title={`View ${post.authorName || 'member'}'s profile`}
+            >
               {post.authorName || 'Community Member'}
-            </span>
+            </button>
 
             {(post.authorRole === 'DEVELOPER' || post.authorRole === 'SUPER_ADMIN' || post.authorRole === 'RERA_AGENT') && (
               <span className="inline-flex items-center text-[#B88924]" title="Verified Professional">

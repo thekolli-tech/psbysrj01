@@ -22,6 +22,7 @@ interface QuestionCardProps {
   onUpvote?: (postId: string) => void;
   onVote?: (postId: string, nextVote: 1 | -1 | 0) => Promise<{ agreeCount?: number; disagreeCount?: number; userVote?: number } | void> | void;
   onFollowAuthor?: (authorId: string, authorName?: string) => Promise<{ following?: boolean } | void> | void;
+  onOpenAuthorProfile?: (authorId: string) => void;
   onBookmark?: (postId: string) => void;
   onShare?: (post: CommunityPost) => void;
   isBookmarked?: boolean;
@@ -47,6 +48,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
   onUpvote,
   onVote,
   onFollowAuthor,
+  onOpenAuthorProfile,
   onBookmark,
   onShare,
   isBookmarked = false
@@ -206,7 +208,17 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
           </span>
 
           <span className="text-[#E7E4DC]">•</span>
-          <span className="text-[#111622] font-semibold">{post.authorName || 'Seeker'}</span>
+          <button
+            type="button"
+            onClick={e => {
+              e.stopPropagation();
+              if (post.authorId) onOpenAuthorProfile?.(post.authorId);
+            }}
+            className="text-[#111622] hover:text-[#B88924] hover:underline font-semibold cursor-pointer transition-colors"
+            title={`View ${post.authorName || 'member'}'s profile`}
+          >
+            {post.authorName || 'Seeker'}
+          </button>
 
           {post.communityName && (
             <>

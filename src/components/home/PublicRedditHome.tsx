@@ -12,6 +12,7 @@ import { PostComposer, ComposerMode } from '../authenticated/PostComposer';
 import { AdvisorHorizonBanner } from '../common/AdvisorHorizonBanner';
 import { HyderabadMarketTicker } from '../common/HyderabadMarketTicker';
 import { ThreadDrawer } from '../common/ThreadDrawer';
+import { PublicUserProfileModal } from '../common/PublicUserProfileModal';
 import { CorridorPulseCard } from '../common/CorridorPulseCard';
 import {
   Flame,
@@ -88,6 +89,8 @@ export const PublicRedditHome: React.FC<PublicRedditHomeProps> = ({
       setSelectedCategory(initialCategory);
     }
   }, [initialCategory]);
+
+  const [profileUserId, setProfileUserId] = useState<string | null>(null);
 
   const handleOpenDetail = (postId: string) => {
     setSelectedPostId(postId);
@@ -459,6 +462,7 @@ export const PublicRedditHome: React.FC<PublicRedditHomeProps> = ({
                             onUpvote={() => handleActionRequiringAuth('upvote this question')}
                             onVote={() => handleActionRequiringAuth('vote on this question')}
                             onFollowAuthor={() => handleActionRequiringAuth('follow this profile')}
+                            onOpenAuthorProfile={id => setProfileUserId(id)}
                             onBookmark={() => handleActionRequiringAuth('bookmark this question')}
                             onShare={p => showToast(`Discussion shared: ${p.title}`)}
                           />
@@ -473,6 +477,7 @@ export const PublicRedditHome: React.FC<PublicRedditHomeProps> = ({
                           onUpvote={() => handleActionRequiringAuth('upvote this discussion')}
                           onVote={() => handleActionRequiringAuth('vote on this discussion')}
                           onFollowAuthor={() => handleActionRequiringAuth('follow this profile')}
+                          onOpenAuthorProfile={id => setProfileUserId(id)}
                           onBookmark={() => handleActionRequiringAuth('save this discussion')}
                           onShare={p => showToast(`Discussion shared: ${p.title}`)}
                         />
@@ -523,10 +528,24 @@ export const PublicRedditHome: React.FC<PublicRedditHomeProps> = ({
         currentUser={currentUser}
         isLoggedIn={isLoggedIn}
         onOpenLoginModal={onOpenLoginModal}
+        onOpenUserProfile={id => {
+          if (id) setProfileUserId(id);
+        }}
         allPosts={availablePosts}
         showToast={showToast}
         refreshPosts={refreshPosts}
         repostDiscussion={repostDiscussion}
+      />
+
+      {/* Reddit-style Public User Profile Modal */}
+      <PublicUserProfileModal
+        userId={profileUserId}
+        onClose={() => setProfileUserId(null)}
+        isLoggedIn={isLoggedIn}
+        currentUserId={currentUser?.id}
+        onRequireLogin={onOpenLoginModal}
+        onOpenPost={handleOpenDetail}
+        showToast={showToast}
       />
 
       {/* Ask Question / Create Post Modal */}

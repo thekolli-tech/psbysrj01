@@ -10,6 +10,7 @@ interface ThreadDrawerProps {
   currentUser: User;
   isLoggedIn: boolean;
   onOpenLoginModal?: () => void;
+  onOpenUserProfile?: (userId?: string) => void;
   allPosts: CommunityPost[];
   showToast: (msg: string) => void;
   refreshPosts: () => Promise<void>;
@@ -22,6 +23,7 @@ export const ThreadDrawer: React.FC<ThreadDrawerProps> = ({
   currentUser,
   isLoggedIn,
   onOpenLoginModal,
+  onOpenUserProfile,
   allPosts,
   showToast,
   refreshPosts,
@@ -81,6 +83,7 @@ export const ThreadDrawer: React.FC<ThreadDrawerProps> = ({
                   currentUser={currentUser}
                   isLoggedIn={isLoggedIn}
                   onOpenLoginModal={onOpenLoginModal}
+                  onOpenUserProfile={onOpenUserProfile}
                   allPosts={allPosts}
                   showToast={showToast}
                   refreshPosts={refreshPosts}
