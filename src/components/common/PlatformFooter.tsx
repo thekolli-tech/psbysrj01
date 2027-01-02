@@ -39,11 +39,11 @@ export const PlatformFooter: React.FC<PlatformFooterProps> = ({
 
   return (
     <footer
-      className={`bg-[#FAFCFD] border-t border-[#E8E4D8] py-5 px-4 sm:px-6 lg:px-8 mt-auto select-none ${
-        hasBottomNav ? 'pb-24 lg:pb-6' : 'pb-6'
+      className={`bg-[#FAFCFD] border-t border-[#E8E4D8] pt-6 px-4 sm:px-6 lg:px-8 mt-auto select-none ${
+        hasBottomNav ? 'pb-32 md:pb-20 lg:pb-12' : 'pb-28 md:pb-14 lg:pb-10'
       } ${className}`}
     >
-      <div className="max-w-7xl mx-auto space-y-4">
+      <div className="max-w-7xl mx-auto space-y-4 md:pr-44 lg:pr-52">
         {/* Top Row: Brand Logo, Secretariat Contact & Social Links */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           {/* Brand Logo & Direct Secretariat Links */}
@@ -83,7 +83,7 @@ export const PlatformFooter: React.FC<PlatformFooterProps> = ({
           </div>
 
           {/* Official Social Media Channels (6 Verified Icons) */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center justify-center gap-2 shrink-0 relative z-10">
             {/* 1. WhatsApp Channel */}
             <a
               href="https://whatsapp.com/channel/0029VbDqFrPATRSnJ2S9x10t"

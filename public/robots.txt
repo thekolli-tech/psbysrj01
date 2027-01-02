@@ -1,0 +1,33 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /admin-console
+Disallow: /developer
+Disallow: /property-admin
+Disallow: /dashboard
+
+# Generative Engine & AI Search Crawlers (GEO)
+User-agent: Google-Extended
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+Sitemap: https://psbysrj01.vercel.app/sitemap.xml
+LLMs-Txt: https://psbysrj01.vercel.app/llms.txt

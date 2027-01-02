@@ -10,6 +10,9 @@ import { SuggestedCommunities } from './SuggestedCommunities';
 import { TrendingDiscussions } from './TrendingDiscussions';
 import { UpcomingLiveSessions } from './UpcomingLiveSessions';
 import { ProfessionalRecommendations } from './ProfessionalRecommendations';
+import { CorridorPulseCard } from '../common/CorridorPulseCard';
+import { HyderabadMarketTicker } from '../common/HyderabadMarketTicker';
+import { ThreadDrawer } from '../common/ThreadDrawer';
 import { UniversalSearchModal } from '../common/UniversalSearchModal';
 import { MobileSocialSection } from '../common/MobileSocialSection';
 import { CommunityPost } from '../../types';
@@ -56,6 +59,7 @@ export const AuthenticatedAppLayout: React.FC<AuthenticatedAppLayoutProps> = ({
   const [bookmarkedIds, setBookmarkedIds] = useState<Set<string>>(new Set());
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [selectedTopicFilter, setSelectedTopicFilter] = useState('ALL');
+  const [drawerPostId, setDrawerPostId] = useState<string | null>(null);
 
   // Load bookmarks & unread notifications
   useEffect(() => {
@@ -119,7 +123,7 @@ export const AuthenticatedAppLayout: React.FC<AuthenticatedAppLayoutProps> = ({
   }, [activeNav, communityPosts, bookmarkedIds, currentUser]);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 flex flex-col font-sans w-full">
+    <div className="min-h-screen bg-transparent text-[#0F1523] flex flex-col font-sans w-full relative z-10">
       {/* 1. Sticky Top Navigation */}
       <TopNavigation
         currentUser={currentUser}
@@ -140,6 +144,8 @@ export const AuthenticatedAppLayout: React.FC<AuthenticatedAppLayoutProps> = ({
         unreadCount={unreadNotifications}
         onToggleMobileMenu={() => setMobileSidebarOpen(!mobileSidebarOpen)}
       />
+
+      <HyderabadMarketTicker />
 
       {/* 2. Main Three-Column Application Container (Full horizontal space utilization) */}
       <main className="flex-1 mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 pt-3 sm:pt-6 pb-24 lg:pb-8 w-full max-w-[1920px]">
@@ -196,6 +202,8 @@ export const AuthenticatedAppLayout: React.FC<AuthenticatedAppLayoutProps> = ({
                 {/* Right Column: Contextual Discovery Sidebar (Lightweight desktop discovery) */}
                 {!isWideView && (
                   <div className="hidden xl:flex flex-col gap-4 w-72 2xl:w-80 shrink-0 sticky top-20">
+            <CorridorPulseCard />
+
             <TopicRecommendations
               userInterests={currentUser.interests}
               selectedTopic={selectedTopicFilter}
@@ -215,7 +223,7 @@ export const AuthenticatedAppLayout: React.FC<AuthenticatedAppLayoutProps> = ({
 
             <TrendingDiscussions
               posts={communityPosts || []}
-              onOpenDetail={() => {}}
+              onOpenDetail={postId => setDrawerPostId(postId)}
             />
 
             <UpcomingLiveSessions
@@ -324,6 +332,16 @@ export const AuthenticatedAppLayout: React.FC<AuthenticatedAppLayoutProps> = ({
         isOpen={searchModalOpen}
         onClose={() => setSearchModalOpen(false)}
         onOpenSupport={onOpenSupport}
+      />
+      <ThreadDrawer
+        postId={drawerPostId}
+        onClose={() => setDrawerPostId(null)}
+        currentUser={currentUser}
+        isLoggedIn={true}
+        allPosts={communityPosts || []}
+        showToast={showToast}
+        refreshPosts={refreshPosts}
+        repostDiscussion={repostDiscussion}
       />
     </div>
   );

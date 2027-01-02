@@ -1,6 +1,6 @@
 # Property Studio by Swamy Reddy Javidi
 
-> Hyderabad's real estate intelligence, TG-RERA & HMDA due diligence, micro-market corridor pricing index, and verified community Q&A platform.
+> Integrated Real Estate Media and Community Proptech Platform — Real Estate, Visual Stories, Market Trends & Insights, TG-RERA due diligence, and verified community Q&A.
 
 - **Website:** https://psbysrj01.vercel.app/
 - **Principal Advisor & Founder:** Swamy Reddy Javidi

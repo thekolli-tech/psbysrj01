@@ -30,6 +30,24 @@ function cleanText(input: unknown, label: string, max: number, required: boolean
   return { value: normalized };
 }
 
+export function parseBudgetCrores(input: unknown): { value: string; numeric: number } | { error: string } {
+  if (input == null || input === '') {
+    return { error: 'Budget (in ₹ Crores) is required and must be a positive number.' };
+  }
+  const raw = typeof input === 'number' ? String(input) : typeof input === 'string' ? input.trim() : '';
+  if (!raw || !/^\d+(\.\d{1,2})?$/.test(raw)) {
+    return { error: 'Budget must be a valid positive number in crores (e.g. 1.5 or 2.25) without text or symbols.' };
+  }
+  const numeric = Number(raw);
+  if (!Number.isFinite(numeric) || numeric <= 0 || numeric > 10000) {
+    return { error: 'Budget must be greater than 0 and at most 10000 crores.' };
+  }
+  return {
+    value: `₹${Number(numeric.toFixed(2))} Cr`,
+    numeric: Number(numeric.toFixed(2))
+  };
+}
+
 export function readRequirementInput(body: unknown): RequirementInput | { error: string } {
   const record = body && typeof body === 'object' ? body as Record<string, unknown> : {};
   const propertyType = typeof record.propertyType === 'string' ? record.propertyType.trim() : '';
@@ -38,14 +56,14 @@ export function readRequirementInput(body: unknown): RequirementInput | { error:
   }
   const location = cleanText(record.location, 'Location', REQUIREMENT_LOCATION_MAX, false);
   if ('error' in location) return location;
-  const budget = cleanText(record.budget, 'Budget', REQUIREMENT_BUDGET_MAX, false);
-  if ('error' in budget) return budget;
+  const budgetParsed = parseBudgetCrores(record.budget);
+  if ('error' in budgetParsed) return budgetParsed;
   const details = cleanText(record.details, 'Details', REQUIREMENT_DETAILS_MAX, false);
   if ('error' in details) return details;
   return {
     propertyType,
     location: location.value,
-    budget: budget.value,
+    budget: budgetParsed.value,
     details: details.value
   };
 }

@@ -3,6 +3,7 @@ import { useApp } from '../../context/AppContext';
 import { isPropertySeeker } from '../../shared/policy';
 import { getSafeAvatar, DEFAULT_AVATAR, ANIME_AVATARS, REAL_ESTATE_AVATARS } from '../../shared/avatar';
 import { prepareAvatarUpload, validateAvatarFile } from '../../lib/avatarUpload';
+import { useTheme } from '../../shared/theme';
 import {
   User,
   ShieldCheck,
@@ -28,7 +29,9 @@ import {
   Loader2,
   Bell,
   MessageSquare,
-  Sparkles
+  Sparkles,
+  Sun,
+  Moon
 } from 'lucide-react';
 
 interface ProfileControlPanelModalProps {
@@ -38,6 +41,7 @@ interface ProfileControlPanelModalProps {
 
 export const ProfileControlPanelModal: React.FC<ProfileControlPanelModalProps> = ({ isOpen, onClose }) => {
   const { currentUser, logout, setActiveView, walletBalance, showToast, isLoggedIn, refreshSession } = useApp();
+  const [theme, toggleTheme] = useTheme();
   const [townCity, setTownCity] = useState(currentUser.townCity || '');
   const [profession, setProfession] = useState(currentUser.profession || '');
   const [company, setCompany] = useState((currentUser as any).company || '');
@@ -416,8 +420,8 @@ export const ProfileControlPanelModal: React.FC<ProfileControlPanelModalProps> =
   const roleInfo = getRoleDetails(currentUser.role);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden animate-in zoom-in-95 duration-150 flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2.5rem)] my-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-200 overflow-y-auto">
+      <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden animate-in zoom-in-95 duration-150 flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2.5rem)] my-auto">
         {/* Header */}
         <div className="p-4 sm:p-6 border-b border-slate-100 flex items-center justify-between bg-slate-900 text-white shrink-0">
           <div className="flex items-center gap-3 min-w-0">
@@ -713,6 +717,32 @@ export const ProfileControlPanelModal: React.FC<ProfileControlPanelModalProps> =
                   </button>
                 </form>
               )}
+
+              {/* Appearance / Theme Preference in Account Settings */}
+              <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
+                <div>
+                  <span className="text-xs font-bold text-slate-900 block">Appearance Theme</span>
+                  <span className="text-[11px] text-slate-500">
+                    Switch between Light and Dark mode across Property Studio
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-[#1A2336] border border-slate-200 dark:border-white/15 hover:border-[#B4842A] text-xs font-semibold text-[#0E131F] dark:text-slate-100 transition-colors cursor-pointer shrink-0"
+                  title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                  aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                >
+                  {theme === 'dark' ? (
+                    <Sun className="w-3.5 h-3.5 text-[#E5C983]" />
+                  ) : (
+                    <Moon className="w-3.5 h-3.5 text-[#0E131F]" />
+                  )}
+                  <span className="text-[11px] font-medium">
+                    {theme === 'dark' ? 'Light' : 'Dark'}
+                  </span>
+                </button>
+              </div>
 
               {/* Account Meta Grid */}
               <div className="grid grid-cols-2 gap-3 text-xs">

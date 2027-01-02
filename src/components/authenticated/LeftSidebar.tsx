@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { UserRole, NavItemKey } from '../../types';
 import {
   Home,
@@ -18,9 +19,13 @@ import {
   ShieldCheck,
   Terminal,
   Plus,
-  Info
+  ChevronDown,
+  Info,
+  Sparkles
 } from 'lucide-react';
 export type { NavItemKey };
+
+type WorkspaceRoleFilter = 'ALL' | 'ADVISOR' | 'MEMBER' | 'BUYER' | 'ADMIN';
 
 interface LeftSidebarProps {
   activeItem: NavItemKey;
@@ -30,13 +35,27 @@ interface LeftSidebarProps {
   onStartCommunity?: () => void;
 }
 
+const ROLE_TOGGLES: Array<{ id: WorkspaceRoleFilter; label: string }> = [
+  { id: 'ADVISOR', label: 'Advisor' },
+  { id: 'MEMBER', label: 'Member' },
+  { id: 'BUYER', label: 'Buyer' },
+  { id: 'ADMIN', label: 'Admin' }
+];
+
 export const LeftSidebar: React.FC<LeftSidebarProps> = ({
   activeItem,
   onSelectNav,
   userRole = 'PROPERTY_SEEKER',
   onStartCommunity
 }) => {
-  // Mapping active item to feed or workspace keys
+  const [workspacesExpanded, setWorkspacesExpanded] = useState(true);
+  const [roleFilter, setRoleFilter] = useState<WorkspaceRoleFilter>(() => {
+    if (userRole === 'SUPER_ADMIN' || userRole === 'PROPERTY_ADMIN' || userRole === 'DEVELOPER') return 'ADMIN';
+    if (['RERA_AGENT', 'RERA_CONSULTANCY', 'CHANNEL_PARTNER', 'SALES_PROFESSIONAL', 'AGENT'].includes(userRole)) return 'ADVISOR';
+    if (userRole === 'PROPERTY_SEEKER') return 'BUYER';
+    return 'MEMBER';
+  });
+
   const isFeedActive = (key: string) => {
     if (activeItem === key) return true;
     if (key === 'HOME' && (activeItem === 'DISCUSSIONS' || activeItem === 'SAVED_ITEMS')) return true;
@@ -44,7 +63,6 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
     if (key === 'MARKET_INSIGHTS' && activeItem === 'PROPERTY_INSIGHTS') return true;
     if (key === 'COMMUNITY' && activeItem === 'COMMUNITIES') return true;
     if (key === 'CONFERENCE' && activeItem === 'LIVE_SESSIONS') return true;
-    if (key === 'ABOUT' && activeItem === 'ABOUT') return true;
     return false;
   };
 
@@ -63,98 +81,164 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
     { key: 'MARKET_INSIGHTS' as const, label: 'Market Trends & Insights', icon: TrendingUp },
     { key: 'REVIEWS' as const, label: 'Review & Rating', icon: Star },
     { key: 'COMMUNITY' as const, label: 'Community Q&A', icon: MessageSquare },
-    { key: 'CONFERENCE' as const, label: 'Live & Latest', icon: Radio },
-    { key: 'REQUIREMENT' as const, label: 'Property Requirement', icon: FileText },
-    { key: 'CONTACT' as const, label: 'Contact & Connect', icon: Mail },
-    { key: 'PROGRAMS' as const, label: 'Programs', icon: BookOpen },
-    { key: 'TESTIMONIALS' as const, label: 'PS Testimonials', icon: Award },
-    { key: 'ABOUT' as const, label: 'About Us', icon: Info }
+    { key: 'CONFERENCE' as const, label: 'Live & Latest', icon: Radio, livePulse: true },
+    { key: 'REQUIREMENT' as const, label: 'Property Requirement', icon: FileText }
   ];
 
-  const workspacesList = [
-    { key: 'LEADS_MARKET' as const, label: 'Buyer Leads', icon: Users },
-    { key: 'DASHBOARD' as const, label: 'Member Dashboard', icon: LayoutDashboard },
-    { key: 'PROFESSIONAL' as const, label: 'Professional Workspace', icon: Briefcase },
-    { key: 'PROPERTY_ADMIN' as const, label: 'PMO Workspace', icon: Building },
-    { key: 'ADMIN' as const, label: 'Admin Console', icon: ShieldCheck },
+  // Studio section — includes About Us, Contact & Connect, Programs, PS Testimonials, and Ask AI
+  const studioList = [
+    { key: 'ABOUT' as const, label: 'About Us', icon: Info },
+    { key: 'CONTACT' as const, label: 'Contact & Connect', icon: Mail },
+    { key: 'PROGRAMS' as const, label: 'Programs', icon: BookOpen },
+    { key: 'TESTIMONIALS' as const, label: 'PS Testimonials', icon: Award }
+  ];
+
+  const allWorkspaces = [
+    { key: 'LEADS_MARKET' as const, label: 'Buyer Leads', icon: Users, roles: ['ADVISOR', 'ADMIN'] as WorkspaceRoleFilter[] },
+    { key: 'DASHBOARD' as const, label: 'Member Dashboard', icon: LayoutDashboard, roles: ['MEMBER', 'BUYER', 'ADVISOR', 'ADMIN'] as WorkspaceRoleFilter[] },
+    { key: 'PROFESSIONAL' as const, label: 'Professional Workspace', icon: Briefcase, roles: ['ADVISOR', 'MEMBER'] as WorkspaceRoleFilter[] },
+    { key: 'PROPERTY_ADMIN' as const, label: 'PMO Workspace', icon: Building, roles: ['ADMIN', 'ADVISOR'] as WorkspaceRoleFilter[] },
+    { key: 'ADMIN' as const, label: 'Admin Console', icon: ShieldCheck, roles: ['ADMIN'] as WorkspaceRoleFilter[] },
     ...(userRole === 'DEVELOPER'
-      ? [{ key: 'DEVELOPER' as const, label: 'Developer Diagnostics', icon: Terminal }]
+      ? [{ key: 'DEVELOPER' as const, label: 'Developer Diagnostics', icon: Terminal, roles: ['ADMIN', 'ADVISOR', 'MEMBER', 'BUYER'] as WorkspaceRoleFilter[] }]
       : [])
   ];
 
+  const visibleWorkspaces =
+    roleFilter === 'ALL'
+      ? allWorkspaces
+      : allWorkspaces.filter(w => w.roles.includes(roleFilter));
+
+  const renderNavButton = (
+    item: { key: NavItemKey; label: string; icon: React.ComponentType<{ className?: string }>; livePulse?: boolean },
+    active: boolean
+  ) => {
+    const Icon = item.icon;
+    return (
+      <button
+        key={item.key}
+        type="button"
+        onClick={() => onSelectNav(item.key)}
+        className={`relative w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium transition-colors duration-150 cursor-pointer ${
+          active ? 'text-[#664607] font-bold' : 'text-[#5C6473] hover:text-[#0F1523] hover:bg-white/50'
+        }`}
+      >
+        {active && (
+          <motion.span
+            layoutId="ps-nav-active-pill"
+            transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+            className="absolute inset-0 rounded-xl liquid-gold-pill"
+            aria-hidden="true"
+          />
+        )}
+        <div className="relative z-10 flex items-center gap-2.5 min-w-0">
+          <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#664607]' : 'text-[#5C6473]/75'}`} />
+          <span className="truncate">{item.label}</span>
+        </div>
+        {item.livePulse && (
+          <span className="relative z-10 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-rose-50 border border-rose-200/80 text-[9px] font-mono font-bold text-rose-600 shrink-0">
+            <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
+            LIVE
+          </span>
+        )}
+      </button>
+    );
+  };
+
   return (
-    <aside className="w-60 xl:w-64 shrink-0 flex flex-col gap-3 text-xs select-none">
-      {/* Universal 2-Section Nav Card */}
-      <div className="bg-white border border-[#E8E8E3] rounded-3xl p-3 shadow-sm">
-        {/* SECTION 1: FEEDS */}
-        <div className="mb-3">
-          <div className="px-3 py-1 text-[11px] font-bold font-mono uppercase tracking-wider text-[#B99A24]">
-            FEEDS
+    <aside className="w-60 xl:w-64 shrink-0 flex flex-col gap-4 text-xs select-none pr-3 border-r border-[#ECEAE4] dark:border-white/10">
+      <div className="space-y-4 py-1">
+        {/* GROUP 1: FEEDS */}
+        <div>
+          <div className="px-3 py-1 text-[10px] font-bold font-mono uppercase tracking-[0.16em] text-[#B4842A]">
+            01 / FEEDS
           </div>
           <nav className="space-y-0.5 mt-1">
-            {feedsList.map(item => {
-              const Icon = item.icon;
-              const active = isFeedActive(item.key);
-              return (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => onSelectNav(item.key)}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium transition-all duration-150 cursor-pointer ${
-                    active
-                      ? 'bg-[#FAF6EB] text-[#B99A24] font-bold border border-[#E5D58D]/60 shadow-xs'
-                      : 'text-slate-600 hover:text-[#111111] hover:bg-[#F8F8F6]'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <Icon className={`w-4 h-4 ${active ? 'text-[#B99A24]' : 'text-slate-400'}`} />
-                    <span className="truncate">{item.label}</span>
-                  </div>
-                </button>
-              );
-            })}
+            {feedsList.map(item => renderNavButton(item, isFeedActive(item.key)))}
           </nav>
         </div>
 
-        {/* SECTION 2: WORKSPACES */}
-        <div className="pt-2 border-t border-[#E8E8E3]">
-          <div className="px-3 py-1 text-[11px] font-bold font-mono uppercase tracking-wider text-[#B99A24]">
-            WORKSPACES
+        {/* GROUP 2: STUDIO */}
+        <div className="pt-2.5 border-t border-[#E7E4DC]">
+          <div className="px-3 py-1 text-[10px] font-bold font-mono uppercase tracking-[0.16em] text-[#B4842A]">
+            02 / STUDIO
           </div>
           <nav className="space-y-0.5 mt-1">
-            {workspacesList.map(item => {
-              const Icon = item.icon;
-              const active = isWorkspaceActive(item.key);
-              return (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => onSelectNav(item.key)}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium transition-all duration-150 cursor-pointer ${
-                    active
-                      ? 'bg-[#FAF6EB] text-[#B99A24] font-bold border border-[#E5D58D]/60 shadow-xs'
-                      : 'text-slate-600 hover:text-[#111111] hover:bg-[#F8F8F6]'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <Icon className={`w-4 h-4 ${active ? 'text-[#B99A24]' : 'text-slate-400'}`} />
-                    <span className="truncate">{item.label}</span>
-                  </div>
-                </button>
-              );
-            })}
+            {studioList.map(item => renderNavButton(item, isFeedActive(item.key)))}
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent('ps:open-ai'))}
+              className="relative w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium text-[#5C6473] hover:text-[#0F1523] hover:bg-white/50 transition-colors duration-150 cursor-pointer"
+              title="Ask Property Studio AI"
+            >
+              <div className="relative z-10 flex items-center gap-2.5 min-w-0">
+                <Sparkles className="w-4 h-4 shrink-0 text-[#B4842A]" />
+                <span className="truncate">Ask AI</span>
+              </div>
+            </button>
           </nav>
+        </div>
+
+        {/* GROUP 3: COLLAPSIBLE, ROLE-FILTERED WORKSPACES */}
+        <div className="pt-2.5 border-t border-[#E7E4DC]">
+          <button
+            type="button"
+            onClick={() => setWorkspacesExpanded(prev => !prev)}
+            className="w-full px-3 py-1 flex items-center justify-between text-[10px] font-bold font-mono uppercase tracking-[0.16em] text-[#B4842A] hover:text-[#9D731B] cursor-pointer"
+          >
+            <span>03 / WORKSPACES</span>
+            <ChevronDown
+              className={`w-3.5 h-3.5 transition-transform duration-200 ${workspacesExpanded ? 'rotate-0' : '-rotate-90'}`}
+            />
+          </button>
+
+          <AnimatePresence initial={false}>
+            {workspacesExpanded && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                className="overflow-hidden"
+              >
+                {/* Role Filter Toggle */}
+                <div className="grid grid-cols-4 gap-1 bg-[#F9F8F5] border border-[#E7E4DC] rounded-xl p-1 mt-1.5 mb-2">
+                  {ROLE_TOGGLES.map(rt => {
+                    const selected = roleFilter === rt.id;
+                    return (
+                      <button
+                        key={rt.id}
+                        type="button"
+                        onClick={() => setRoleFilter(rt.id)}
+                        className={`py-1 rounded-lg text-[10px] font-semibold transition-all cursor-pointer ${
+                          selected
+                            ? 'bg-[#111622] text-white shadow-2xs'
+                            : 'text-[#5C6473] hover:text-[#111622]'
+                        }`}
+                      >
+                        {rt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <nav className="space-y-0.5">
+                  {visibleWorkspaces.map(item => renderNavButton(item, isWorkspaceActive(item.key)))}
+                </nav>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 
-      {/* Quick Community Action */}
+      {/* Primary Obsidian Atelier CTA */}
       {onStartCommunity && (
         <button
           type="button"
           onClick={onStartCommunity}
-          className="w-full py-2.5 px-3 rounded-2xl border border-dashed border-[#B99A24]/70 bg-[#FAF6EB] hover:bg-[#F5EFCF] text-[#111111] font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer text-xs"
+          className="w-full py-3 px-4 rounded-2xl bg-[#0E131F] hover:bg-[#161F33] text-white border border-[#C89D3C]/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_12px_28px_-10px_rgba(14,19,31,0.4)] font-display font-bold flex items-center justify-center gap-2 cursor-pointer text-xs tracking-tight transition-all duration-200 hover:-translate-y-0.5"
         >
-          <Plus className="w-4 h-4 text-[#B99A24]" />
+          <Plus className="w-4 h-4 text-[#E5C983]" />
           <span>Ask Question / Create Post</span>
         </button>
       )}

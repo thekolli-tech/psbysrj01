@@ -116,7 +116,7 @@ export const PropertyStudioSupportDesk: React.FC<SupportDeskProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="w-full max-w-lg bg-white h-full shadow-2xl flex flex-col border-l border-slate-200 animate-in slide-in-from-right duration-300">
+      <div className="w-full max-w-lg liquid-glass rounded-none sm:rounded-l-[24px] h-full flex flex-col animate-in slide-in-from-right duration-300 overflow-hidden">
         {/* Support Header */}
         <div className="p-5 bg-[#182A3E] text-white flex items-center justify-between border-b border-[#182A3E]">
           <div className="flex items-center gap-3">

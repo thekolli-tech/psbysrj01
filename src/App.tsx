@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { RouterProvider } from './router/RouterContext';
 import { Header } from './components/common/Header';
+import { PlatformFooter } from './components/common/PlatformFooter';
 import { MobileHeader } from './components/common/MobileHeader';
 import { MobileBottomNav } from './components/common/MobileBottomNav';
 import { Toast } from './components/common/Toast';
@@ -11,12 +12,14 @@ import { AuthenticatedAppLayout } from './components/authenticated/Authenticated
 import { HomeHero } from './components/home/HomeHero';
 import { PropertyList } from './components/properties/PropertyList';
 import { SupportDeskButton } from './components/support/SupportDeskButton';
+import { AiAssistantDrawer } from './components/common/AiAssistantDrawer';
 import { CinematicIntro } from './components/common/CinematicIntro';
 import { canAccessProfessionalSurface, isPropertySeeker } from './shared/policy';
 import { COMPANY_CONTACT_DISPLAY, COMPANY_CONTACT_TEL, COMPANY_SUPPORT_WHATSAPP } from './shared/companyContact';
 import { linkedEndUserNavigation, roleUtilityDestinations } from './shared/endUserNavigation';
 import { isCommunityPostId } from './shared/communityEngagement';
 import { prefetchView, prefetchAllViews } from './lib/prefetch';
+import { usePageSeo } from './shared/seo';
 import type { ViewType } from './types';
 
 // Ultra-fast Code Splitting: Lazy-load non-critical views and modals
@@ -65,7 +68,7 @@ import { Youtube, Instagram, Linkedin, Facebook } from 'lucide-react';
 import { AuthRequiredCard } from './components/common/AuthRequiredCard';
 import { BrandLogo } from './components/common/BrandLogo';
 import { Property } from './types';
-import { ShieldAlert, Building, LifeBuoy, ArrowRight, Lock, Phone, Mail, ShieldCheck, ExternalLink, MapPin } from 'lucide-react';
+import { ShieldAlert, Building, LifeBuoy, ArrowRight, Lock, Phone, Mail, ShieldCheck, ExternalLink, MapPin, Sparkles } from 'lucide-react';
 
 const AppContent: React.FC = () => {
   const {
@@ -108,15 +111,25 @@ const AppContent: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [searchModalOpen]);
 
+  // Dynamic SEO & GEO JSON-LD per route
+  usePageSeo(activeView, currentPath, isNotFound);
+
   // Ultra-fast microsecond prefetch: warm all application views in the background for 0ms transitions
   React.useEffect(() => {
     prefetchAllViews();
   }, []);
 
 
-  // Official Support Desk state
+  // Official Support Desk & AI Assistant state
   const [supportOpen, setSupportOpen] = useState(false);
   const [supportContext, setSupportContext] = useState<string | undefined>(undefined);
+  const [aiAssistantOpen, setAiAssistantOpen] = useState(false);
+
+  React.useEffect(() => {
+    const openAi = () => setAiAssistantOpen(true);
+    window.addEventListener('ps:open-ai', openAi);
+    return () => window.removeEventListener('ps:open-ai', openAi);
+  }, []);
 
   // Remove scroller in APK version & standalone mobile modes
   React.useEffect(() => {
@@ -157,9 +170,9 @@ const AppContent: React.FC = () => {
 
   return (
     <div
-      className={`min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans w-full ${
+      className={`min-h-screen bg-white dark:bg-[#0B0F18] text-[#0E131F] dark:text-slate-100 flex flex-col font-sans w-full relative transition-colors duration-200 ${
         isForcedMobile
-          ? 'max-w-md mx-auto shadow-2xl border-x border-slate-300 min-h-dvh apk-mode no-scrollbar overflow-x-hidden'
+          ? 'max-w-md mx-auto shadow-2xl border-x border-slate-200 dark:border-white/10 min-h-dvh apk-mode no-scrollbar overflow-x-hidden'
           : 'overflow-x-hidden md:overflow-x-auto'
       }`}
     >
@@ -604,7 +617,34 @@ const AppContent: React.FC = () => {
       </main>
       )}
 
+      <PlatformFooter
+        onNavigateView={(view) => {
+          setActiveView(view);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onOpenSupport={() => setSupportOpen(true)}
+        onReplayIntro={() => setReplayIntro(true)}
+      />
+
       {/* Mobile navigation is integrated directly into the sticky top MobileHeader drawer */}
+
+      {/* Floating Ask AI Concierge Icon Button */}
+      {!aiAssistantOpen && (
+        <button
+          type="button"
+          onClick={() => setAiAssistantOpen(true)}
+          className="fixed bottom-32 md:bottom-[72px] right-3.5 sm:right-5 z-40 w-11 h-11 flex items-center justify-center bg-gradient-to-br from-[#CFA13B] to-[#B4842A] hover:brightness-105 text-[#0E131F] rounded-full shadow-lg border border-[#E5C983] active:scale-95 transition-all cursor-pointer"
+          title="Ask Property Studio AI (OpenAI & Gemini)"
+          aria-label="Ask Property Studio AI"
+        >
+          <Sparkles className="w-5 h-5" />
+        </button>
+      )}
+
+      <AiAssistantDrawer
+        isOpen={aiAssistantOpen}
+        onClose={() => setAiAssistantOpen(false)}
+      />
 
       {/* Official Property Studio Support Desk Drawer & Floating Button */}
       <SupportDeskButton

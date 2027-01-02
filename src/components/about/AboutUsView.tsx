@@ -840,161 +840,103 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
                     </p>
                   </div>
 
-                  {/* Two Columns: 6 I's and 6 R's with Logo Colors */}
+                  {/* Two Columns: 6 I's and 6 R's with Iconic Presentation */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* GROUP 1: THE 6 I'S */}
                     <div className="space-y-3">
-                      <div className="flex items-center gap-2 pb-2 border-b border-[#B49029]/30">
-                        <span className="w-3 h-3 rounded-full bg-[#B49029]" />
-                        <h3 className="font-serif font-bold text-sm text-[#182A3E] uppercase tracking-wider">
-                          The 6 I’s of PropTech Architecture
-                        </h3>
+                      <div className="flex items-center justify-between pb-2.5 border-b border-[#B49029]/30">
+                        <div className="flex items-center gap-2.5">
+                          <span className="w-7 h-7 rounded-xl bg-gradient-to-br from-[#FBF5E4] to-[#E8D5A3] border border-[#B49029]/40 flex items-center justify-center">
+                            <Cpu className="w-4 h-4 text-[#9D731B]" />
+                          </span>
+                          <h3 className="font-display font-bold text-sm text-[#182A3E] uppercase tracking-wider">
+                            The 6 I’s of PropTech Architecture
+                          </h3>
+                        </div>
+                        <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#FBF5E4] text-[#9D731B] border border-[#E8D5A3]">
+                          01–06
+                        </span>
                       </div>
 
-                      <div className="space-y-2.5">
-                        {/* 01. Interactive */}
-                        <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 hover:border-[#B49029]/70 hover:bg-white transition-all">
-                          <div className="flex items-baseline gap-2">
-                            <span className="font-mono font-bold text-xs text-[#B49029]">01.</span>
-                            <strong className="text-xs sm:text-sm text-[#182A3E]">Interactive</strong>
-                          </div>
-                          <p className="text-[11px] sm:text-xs text-slate-600 mt-1 leading-relaxed">
-                            via the IFP / Digital / Smart Board
-                          </p>
-                        </div>
-
-                        {/* 02. Informative */}
-                        <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 hover:border-[#B49029]/70 hover:bg-white transition-all">
-                          <div className="flex items-baseline gap-2">
-                            <span className="font-mono font-bold text-xs text-[#B49029]">02.</span>
-                            <strong className="text-xs sm:text-sm text-[#182A3E]">Informative</strong>
-                          </div>
-                          <p className="text-[11px] sm:text-xs text-slate-600 mt-1 leading-relaxed">
-                            data over hype Unlike Other platforms
-                          </p>
-                        </div>
-
-                        {/* 03. Intelligent */}
-                        <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 hover:border-[#B49029]/70 hover:bg-white transition-all">
-                          <div className="flex items-baseline gap-2">
-                            <span className="font-mono font-bold text-xs text-[#B49029]">03.</span>
-                            <strong className="text-xs sm:text-sm text-[#182A3E]">Intelligent</strong>
-                          </div>
-                          <p className="text-[11px] sm:text-xs text-slate-600 mt-1 leading-relaxed">
-                            deep market analytics
-                          </p>
-                        </div>
-
-                        {/* 04. Interview */}
-                        <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 hover:border-[#B49029]/70 hover:bg-white transition-all">
-                          <div className="flex items-baseline gap-2">
-                            <span className="font-mono font-bold text-xs text-[#B49029]">04.</span>
-                            <strong className="text-xs sm:text-sm text-[#182A3E]">Interview</strong>
-                          </div>
-                          <p className="text-[11px] sm:text-xs text-slate-600 mt-1 leading-relaxed">
-                            Podcast with Presentation and Discussion
-                          </p>
-                        </div>
-
-                        {/* 05. Intermediary */}
-                        <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 hover:border-[#B49029]/70 hover:bg-white transition-all">
-                          <div className="flex items-baseline gap-2">
-                            <span className="font-mono font-bold text-xs text-[#B49029]">05.</span>
-                            <strong className="text-xs sm:text-sm text-[#182A3E]">Intermediary</strong>
-                          </div>
-                          <p className="text-[11px] sm:text-xs text-slate-600 mt-1 leading-relaxed">
-                            the trusted neutral bridge
-                          </p>
-                        </div>
-
-                        {/* 06. All Integrated */}
-                        <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 hover:border-[#B49029]/70 hover:bg-white transition-all">
-                          <div className="flex items-baseline gap-2">
-                            <span className="font-mono font-bold text-xs text-[#B49029]">06.</span>
-                            <strong className="text-xs sm:text-sm text-[#182A3E]">All Integrated</strong>
-                          </div>
-                          <p className="text-[11px] sm:text-xs text-slate-600 mt-1 leading-relaxed">
-                            All Stakeholders of Real Estate Eco system
-                          </p>
-                        </div>
+                      <div className="grid grid-cols-1 gap-2.5">
+                        {[
+                          { num: '01', title: 'Interactive', desc: 'via the IFP / Digital / Smart Board', icon: Zap },
+                          { num: '02', title: 'Informative', desc: 'Data over hype — unlike other platforms', icon: FileCheck },
+                          { num: '03', title: 'Intelligent', desc: 'Deep micro-market & RERA analytics', icon: Cpu },
+                          { num: '04', title: 'Interview', desc: 'Broadcast podcast with presentation & discussion', icon: Mic },
+                          { num: '05', title: 'Intermediary', desc: 'The trusted neutral institutional bridge', icon: Handshake },
+                          { num: '06', title: 'All Integrated', desc: 'All stakeholders of the real estate ecosystem', icon: Layers },
+                        ].map((item) => {
+                          const IconComp = item.icon;
+                          return (
+                            <div
+                              key={item.num}
+                              className="group p-3.5 bg-white rounded-2xl border border-[#E7E4DC] hover:border-[#B49029]/70 shadow-2xs hover:shadow-md transition-all flex items-start gap-3"
+                            >
+                              <div className="w-9 h-9 rounded-xl bg-[#FBF5E4] border border-[#E8D5A3] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                                <IconComp className="w-4 h-4 text-[#B49029]" />
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-2">
+                                  <span className="font-mono font-bold text-[11px] text-[#B49029]">{item.num}.</span>
+                                  <strong className="font-display text-xs sm:text-sm text-[#182A3E]">{item.title}</strong>
+                                </div>
+                                <p className="text-[11.5px] sm:text-xs text-slate-600 mt-0.5 leading-relaxed">
+                                  {item.desc}
+                                </p>
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
 
                     {/* GROUP 2: THE 6 R'S */}
                     <div className="space-y-3">
-                      <div className="flex items-center gap-2 pb-2 border-b border-[#B49029]/30">
-                        <span className="w-3 h-3 rounded-full bg-[#B49029]" />
-                        <h3 className="font-serif font-bold text-sm text-[#182A3E] uppercase tracking-wider">
-                          The 6 R’s of Institutional Trust
-                        </h3>
+                      <div className="flex items-center justify-between pb-2.5 border-b border-[#B49029]/30">
+                        <div className="flex items-center gap-2.5">
+                          <span className="w-7 h-7 rounded-xl bg-gradient-to-br from-[#FBF5E4] to-[#E8D5A3] border border-[#B49029]/40 flex items-center justify-center">
+                            <ShieldCheck className="w-4 h-4 text-[#9D731B]" />
+                          </span>
+                          <h3 className="font-display font-bold text-sm text-[#182A3E] uppercase tracking-wider">
+                            The 6 R’s of Institutional Trust
+                          </h3>
+                        </div>
+                        <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#FBF5E4] text-[#9D731B] border border-[#E8D5A3]">
+                          01–06
+                        </span>
                       </div>
 
-                      <div className="space-y-2.5">
-                        {/* 01. Real-time */}
-                        <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 hover:border-[#B49029]/70 hover:bg-white transition-all">
-                          <div className="flex items-baseline gap-2">
-                            <span className="font-mono font-bold text-xs text-[#B49029]">01.</span>
-                            <strong className="text-xs sm:text-sm text-[#182A3E]">Real-time</strong>
-                          </div>
-                          <p className="text-[11px] sm:text-xs text-slate-600 mt-1 leading-relaxed">
-                            Live field and Latest updates
-                          </p>
-                        </div>
-
-                        {/* 02. Realistic */}
-                        <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 hover:border-[#B49029]/70 hover:bg-white transition-all">
-                          <div className="flex items-baseline gap-2">
-                            <span className="font-mono font-bold text-xs text-[#B49029]">02.</span>
-                            <strong className="text-xs sm:text-sm text-[#182A3E]">Realistic</strong>
-                          </div>
-                          <p className="text-[11px] sm:text-xs text-slate-600 mt-1 leading-relaxed">
-                            Honest pros/cons
-                          </p>
-                        </div>
-
-                        {/* 03. Revolutionary */}
-                        <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 hover:border-[#B49029]/70 hover:bg-white transition-all">
-                          <div className="flex items-baseline gap-2">
-                            <span className="font-mono font-bold text-xs text-[#B49029]">03.</span>
-                            <strong className="text-xs sm:text-sm text-[#182A3E]">Revolutionary</strong>
-                          </div>
-                          <p className="text-[11px] sm:text-xs text-slate-600 mt-1 leading-relaxed">
-                            Re-engineering the property discovery model
-                          </p>
-                        </div>
-
-                        {/* 04. Reviews */}
-                        <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 hover:border-[#B49029]/70 hover:bg-white transition-all">
-                          <div className="flex items-baseline gap-2">
-                            <span className="font-mono font-bold text-xs text-[#B49029]">04.</span>
-                            <strong className="text-xs sm:text-sm text-[#182A3E]">Reviews</strong>
-                          </div>
-                          <p className="text-[11px] sm:text-xs text-slate-600 mt-1 leading-relaxed">
-                            Like Google
-                          </p>
-                        </div>
-
-                        {/* 05. Rating */}
-                        <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 hover:border-[#B49029]/70 hover:bg-white transition-all">
-                          <div className="flex items-baseline gap-2">
-                            <span className="font-mono font-bold text-xs text-[#B49029]">05.</span>
-                            <strong className="text-xs sm:text-sm text-[#182A3E]">Rating</strong>
-                          </div>
-                          <p className="text-[11px] sm:text-xs text-slate-600 mt-1 leading-relaxed">
-                            Performance & Feedback
-                          </p>
-                        </div>
-
-                        {/* 06. Referral */}
-                        <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 hover:border-[#B49029]/70 hover:bg-white transition-all">
-                          <div className="flex items-baseline gap-2">
-                            <span className="font-mono font-bold text-xs text-[#B49029]">06.</span>
-                            <strong className="text-xs sm:text-sm text-[#182A3E]">Referral</strong>
-                          </div>
-                          <p className="text-[11px] sm:text-xs text-slate-600 mt-1 leading-relaxed">
-                            Never Recommended (Neutral, direct, unbiased engagement)
-                          </p>
-                        </div>
+                      <div className="grid grid-cols-1 gap-2.5">
+                        {[
+                          { num: '01', title: 'Real-time', desc: 'Live field & latest market updates', icon: Radio },
+                          { num: '02', title: 'Realistic', desc: 'Honest, transparent pros & cons', icon: Eye },
+                          { num: '03', title: 'Revolutionary', desc: 'Re-engineering the property discovery model', icon: Rocket },
+                          { num: '04', title: 'Reviews', desc: 'Verified community reviews like Google', icon: MessageSquare },
+                          { num: '05', title: 'Rating', desc: 'Structured performance & feedback scores', icon: Award },
+                          { num: '06', title: 'Referral', desc: 'Never recommended — neutral, direct, unbiased engagement', icon: ShieldCheck },
+                        ].map((item) => {
+                          const IconComp = item.icon;
+                          return (
+                            <div
+                              key={item.num}
+                              className="group p-3.5 bg-white rounded-2xl border border-[#E7E4DC] hover:border-[#B49029]/70 shadow-2xs hover:shadow-md transition-all flex items-start gap-3"
+                            >
+                              <div className="w-9 h-9 rounded-xl bg-[#0E131F] border border-[#C89D3C]/40 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                                <IconComp className="w-4 h-4 text-[#E5C983]" />
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-2">
+                                  <span className="font-mono font-bold text-[11px] text-[#B49029]">{item.num}.</span>
+                                  <strong className="font-display text-xs sm:text-sm text-[#182A3E]">{item.title}</strong>
+                                </div>
+                                <p className="text-[11.5px] sm:text-xs text-slate-600 mt-0.5 leading-relaxed">
+                                  {item.desc}
+                                </p>
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
                   </div>

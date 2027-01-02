@@ -15,6 +15,10 @@ import cookieParser from 'cookie-parser';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import {
+  HYDERABAD_REAL_ESTATE_COMPANIES,
+  HYDERABAD_REAL_ESTATE_PROJECTS
+} from './src/shared/hyderabadRealEstateDb.ts';
+import {
   type UserRole,
   initDatabase,
   getSqliteDb,
@@ -3940,6 +3944,103 @@ app.get('/api/communities', async (req: AuthenticatedRequest, res: Response): Pr
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }
+});
+
+app.get('/api/search', async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+  try {
+    const rawQ = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 100) : '';
+    if (!rawQ) {
+      res.json({ properties: [], communities: [], posts: [], professionals: [] });
+      return;
+    }
+    const q = rawQ.toLowerCase();
+    const tokens = q.split(/\s+/).filter(Boolean);
+    const matches = (...fields: Array<string | null | undefined>) => {
+      const hay = fields.filter(Boolean).join(' ').toLowerCase();
+      if (!hay) return false;
+      if (hay.includes(q)) return true;
+      return tokens.length > 1 && tokens.every(t => hay.includes(t));
+    };
+
+    const [allListings, allCommunities, allPosts, allUsers] = await Promise.all([
+      listPublicListings().catch(() => []),
+      getAllCommunities('APPROVED', req.user?.id).catch(() => []),
+      getAllPosts({ status: 'APPROVED', limit: 100 }).catch(() => []),
+      getAllUsers().catch(() => [])
+    ]);
+
+    const properties = allListings
+      .filter((p: any) => matches(p.title, p.location, p.developerName, p.microMarket, p.propertyType))
+      .slice(0, 10)
+      .map((p: any) => ({
+        id: p.id,
+        title: p.title,
+        location: p.location || p.microMarket || 'Hyderabad',
+        developerName: p.developerName || 'Verified Developer',
+        propertyType: p.propertyType || 'Residential',
+        pricePerSqft: p.pricePerSqft
+      }));
+
+    const communities = allCommunities
+      .filter((c: any) => matches(c.name, c.description, c.category, c.location))
+      .slice(0, 10)
+      .map((c: any) => ({
+        id: c.id,
+        name: c.name,
+        location: c.location || c.category || 'Hyderabad',
+        memberCount: Number(c.memberCount || c.member_count || 0),
+        visibility: c.visibility || 'PUBLIC'
+      }));
+
+    const posts = allPosts
+      .filter((p: any) => p.status !== 'DELETED' && p.status !== 'REJECTED')
+      .filter((p: any) => matches(p.title, p.content, p.topic, p.communityName, p.propertyName, p.authorName))
+      .slice(0, 10)
+      .map((p: any) => ({
+        id: p.id,
+        title: p.title,
+        topic: p.topic,
+        communityName: p.communityName,
+        authorName: p.authorName,
+        postType: p.postType
+      }));
+
+    const professionals = allUsers
+      .filter((u: any) => u.status !== 'BANNED' && u.status !== 'SUSPENDED')
+      .filter((u: any) => matches(u.name, u.company, u.profession, u.townCity))
+      .slice(0, 8)
+      .map((u: any) => ({
+        id: u.id,
+        name: u.name,
+        role: u.role,
+        company: u.company || '',
+        profession: u.profession || '',
+        townCity: u.townCity || 'Hyderabad'
+      }));
+
+    res.json({
+      properties,
+      communities,
+      posts,
+      professionals,
+      companies: HYDERABAD_REAL_ESTATE_COMPANIES.filter(c =>
+        matches(c.name, c.shortName, c.headquarters, c.category, c.overview, ...c.corridors, ...c.projects.map(p => p.name))
+      ).slice(0, 10),
+      hyderabadProjects: HYDERABAD_REAL_ESTATE_PROJECTS.filter(p =>
+        matches(p.name, p.developerName, p.corridor, p.microMarket, p.propertyType, p.configuration, p.highlights)
+      ).slice(0, 12)
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message || 'Search failed.' });
+  }
+});
+
+app.get('/api/hyderabad-real-estate', (_req: AuthenticatedRequest, res: Response): void => {
+  res.json({
+    companies: HYDERABAD_REAL_ESTATE_COMPANIES,
+    totalCompanies: HYDERABAD_REAL_ESTATE_COMPANIES.length,
+    totalProjects: HYDERABAD_REAL_ESTATE_PROJECTS.length
+  });
 });
 
 app.get('/api/communities/:id', async (req: AuthenticatedRequest, res: Response): Promise<void> => {

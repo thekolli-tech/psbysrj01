@@ -314,7 +314,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({
       aria-modal="true"
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/75 backdrop-blur-sm animate-in fade-in duration-150"
     >
-      <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] border border-slate-200">
+      <div className="relative w-full max-w-2xl liquid-glass rounded-[24px] overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
         <div
           className="px-6 py-4 flex items-center justify-between border-b border-slate-100"

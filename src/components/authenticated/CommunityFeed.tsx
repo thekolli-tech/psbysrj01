@@ -4,8 +4,9 @@ import { FeedTabs, FeedTabType } from './FeedTabs';
 import { FeedFilters } from './FeedFilters';
 import { DiscussionCard } from './DiscussionCard';
 import { QuestionCard } from './QuestionCard';
-import { DiscussionDetailView } from '../community/DiscussionDetailView';
 import { ComposerMode } from './PostComposer';
+import { AdvisorHorizonBanner } from '../common/AdvisorHorizonBanner';
+import { ThreadDrawer } from '../common/ThreadDrawer';
 import { getSafeAvatar, DEFAULT_AVATAR } from '../../shared/avatar';
 import {
   HelpCircle,
@@ -56,6 +57,33 @@ export const CommunityFeed: React.FC<CommunityFeedProps> = ({
   const [activeTab, setActiveTab] = useState<FeedTabType>('FOR_YOU');
   const [selectedCategory, setSelectedCategory] = useState<string>(initialTopicFilter);
   const [selectedDiscussionId, setSelectedDiscussionId] = useState<string | null>(null);
+
+  const handleVotePost = async (postId: string, nextVote: 1 | -1 | 0) => {
+    const response = await fetch(`/api/community/posts/${postId}/vote`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ vote: nextVote })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      showToast(data.error || 'Could not save vote.');
+      throw new Error(data.error || 'Could not save vote.');
+    }
+    return data;
+  };
+
+  const handleFollowPost = async (postId: string) => {
+    const response = await fetch(`/api/community/posts/${postId}/follow`, {
+      method: 'POST'
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      showToast(data.error || 'Could not update follow status.');
+      throw new Error(data.error || 'Could not update follow status.');
+    }
+    showToast(data.following ? 'Following this discussion.' : 'Unfollowed this discussion.');
+    return data;
+  };
 
   // Filter & sort logic
   const filteredPosts = useMemo(() => {
@@ -135,81 +163,48 @@ export const CommunityFeed: React.FC<CommunityFeedProps> = ({
     return result;
   }, [posts, activeTab, selectedCategory, searchQuery, currentUser]);
 
-  // If a discussion is selected, render DiscussionDetailView (after all hooks to prevent hook count mismatch)
-  if (selectedDiscussionId) {
-    return (
-      <div className="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-6 shadow-xs">
-        <DiscussionDetailView
-          postId={selectedDiscussionId}
-          onBack={() => setSelectedDiscussionId(null)}
-          currentUser={currentUser}
-          isLoggedIn={true}
-          allPosts={posts}
-          showToast={showToast}
-          refreshPosts={refreshPosts}
-          repostDiscussion={repostDiscussion}
-        />
-      </div>
-    );
-  }
-
   return (
-    <div className="flex-1 flex flex-col gap-3.5 max-w-2xl xl:max-w-3xl w-full mx-auto">
-      {/* 1. Feed Tabs Header */}
-      <div className="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden">
-        <FeedTabs
-          activeTab={activeTab}
-          onTabChange={tab => setActiveTab(tab)}
-        />
+    <div className="flex-1 flex flex-col gap-4 w-full">
+      <AdvisorHorizonBanner
+        onRequestReraCheck={(corridor) => {
+          showToast(`Opening RERA Check composer for ${corridor}...`);
+          onOpenComposer('QUESTION');
+        }}
+        onOpenDesk={(corridor) => {
+          showToast(`1:1 Advisory Desk ready for ${corridor}.`);
+          onOpenComposer('QUESTION');
+        }}
+      />
 
-        {/* 2. Compact Content Creation Bar */}
-        <div className="p-3 sm:p-4 bg-[#FAFCFD] border-b border-slate-200/80 flex items-center gap-3">
-          <img
-            src={getSafeAvatar(currentUser.avatar) || DEFAULT_AVATAR}
-            alt={currentUser.name}
-            className="w-9 h-9 rounded-full object-cover border border-slate-200 bg-white shrink-0"
-            onError={e => {
-              (e.currentTarget as HTMLImageElement).src = DEFAULT_AVATAR;
-            }}
+      {/* 1. Unified Editorial Feed & Filter Strip */}
+      <div className="ps-arch-card overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2 pr-3 border-b border-[#0E131F]/[0.07] dark:border-white/10">
+          <FeedTabs
+            activeTab={activeTab}
+            onTabChange={tab => setActiveTab(tab)}
           />
 
-          <button
-            type="button"
-            onClick={() => onOpenComposer('DISCUSSION')}
-            className="flex-1 text-left px-4 py-2 bg-white hover:bg-slate-50 border border-slate-200/90 rounded-full text-xs text-slate-400 hover:text-slate-600 font-medium transition-all shadow-2xs cursor-pointer truncate"
-          >
-            Start a discussion or ask Hyderabad property experts...
-          </button>
-
-          <div className="hidden sm:flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1.5 py-1.5">
             <button
               type="button"
               onClick={() => onOpenComposer('QUESTION')}
-              className="p-2 hover:bg-amber-50 text-slate-500 hover:text-amber-700 rounded-xl transition-colors cursor-pointer"
-              title="Ask a Question"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0E131F] hover:bg-[#171F33] text-white text-[11.5px] font-bold transition-colors cursor-pointer"
             >
-              <HelpCircle className="w-4 h-4 text-amber-600" />
+              <HelpCircle className="w-3.5 h-3.5 text-[#E5C983]" />
+              <span>Ask Question</span>
             </button>
             <button
               type="button"
               onClick={() => onOpenComposer('DISCUSSION')}
-              className="p-2 hover:bg-blue-50 text-slate-500 hover:text-blue-700 rounded-xl transition-colors cursor-pointer"
-              title="Add Image or Discussion"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 text-[#0E131F] dark:text-white text-[11.5px] font-semibold transition-colors cursor-pointer"
             >
-              <ImageIcon className="w-4 h-4 text-blue-600" />
-            </button>
-            <button
-              type="button"
-              onClick={() => onOpenComposer('COMMUNITY')}
-              className="p-2 hover:bg-emerald-50 text-slate-500 hover:text-emerald-700 rounded-xl transition-colors cursor-pointer"
-              title="Start a Community"
-            >
-              <Building className="w-4 h-4 text-emerald-600" />
+              <ImageIcon className="w-3.5 h-3.5 text-[#B4842A]" />
+              <span>Post</span>
             </button>
           </div>
         </div>
 
-        {/* 3. Category Filter Chips */}
+        {/* 2. Single-Row Category Filter Chips */}
         <FeedFilters
           selectedCategory={selectedCategory}
           onSelectCategory={cat => setSelectedCategory(cat)}
@@ -242,22 +237,43 @@ export const CommunityFeed: React.FC<CommunityFeedProps> = ({
       {/* 5. Dynamic Content Feed List */}
       <div className="space-y-3.5">
         {filteredPosts.length === 0 ? (
-          <div className="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto text-slate-400">
-              <MessageSquare className="w-6 h-6" />
+          <div className="ps-arch-card p-8 sm:p-10 text-center space-y-5">
+            <div className="w-12 h-12 rounded-2xl bg-[#0E131F] border border-[#C89D3C]/40 flex items-center justify-center mx-auto text-[#E5C983] shadow-xs">
+              <Sparkles className="w-5 h-5" />
             </div>
-            <div>
-              <h3 className="font-bold text-slate-800 text-sm">No discussions found</h3>
-              <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1">
-                Be the first to ask a question or start a conversation in this topic.
+            <div className="space-y-1.5">
+              <div className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#B4842A] font-bold">
+                INTELLIGENCE BRIEFINGS
+              </div>
+              <h3 className="font-display font-bold text-[#0E131F] text-base">
+                Start a Hyderabad Property Briefing
+              </h3>
+              <p className="text-xs text-[#5C6473] max-w-md mx-auto leading-relaxed">
+                No threads match this filter yet. Launch a verified discussion or select a prompt below to consult the community & principal advisor.
               </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-2 max-w-lg mx-auto">
+              {[
+                'Neopolis HMDA Auction FSI & Pricing',
+                'TG-RERA Title & OC Verification',
+                'Financial District Rental Yield Benchmark'
+              ].map(prompt => (
+                <button
+                  key={prompt}
+                  type="button"
+                  onClick={() => onOpenComposer('QUESTION')}
+                  className="px-3 py-1.5 rounded-full bg-slate-50 dark:bg-white/5 hover:bg-[#FBF6EA] border border-slate-200 dark:border-white/10 hover:border-[#C89D3C]/50 text-[11px] font-medium text-[#0E131F] dark:text-slate-200 transition-colors cursor-pointer"
+                >
+                  + {prompt}
+                </button>
+              ))}
             </div>
             <button
               type="button"
               onClick={() => onOpenComposer('QUESTION')}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#182A3E] text-white rounded-xl text-xs font-bold hover:bg-[#203750] transition-colors cursor-pointer shadow-xs"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#0E131F] hover:bg-[#171F33] text-white border border-[#C89D3C]/40 rounded-xl text-xs font-bold transition-colors cursor-pointer shadow-xs"
             >
-              <Plus className="w-3.5 h-3.5 text-amber-400" />
+              <Plus className="w-3.5 h-3.5 text-[#E5C983]" />
               <span>Ask First Question</span>
             </button>
           </div>
@@ -271,7 +287,10 @@ export const CommunityFeed: React.FC<CommunityFeedProps> = ({
                   post={post}
                   onOpenDetail={id => setSelectedDiscussionId(id)}
                   onUpvote={onUpvotePost}
+                  onVote={handleVotePost}
+                  onFollow={handleFollowPost}
                   onBookmark={onBookmarkPost}
+                  onShare={onSharePost}
                   isBookmarked={isBookmarked}
                 />
               );
@@ -282,6 +301,8 @@ export const CommunityFeed: React.FC<CommunityFeedProps> = ({
                 post={post}
                 onOpenDetail={id => setSelectedDiscussionId(id)}
                 onUpvote={onUpvotePost}
+                onVote={handleVotePost}
+                onFollow={handleFollowPost}
                 onBookmark={onBookmarkPost}
                 onShare={onSharePost}
                 onReport={onReportPost}
@@ -291,6 +312,16 @@ export const CommunityFeed: React.FC<CommunityFeedProps> = ({
           })
         )}
       </div>
+      <ThreadDrawer
+        postId={selectedDiscussionId}
+        onClose={() => setSelectedDiscussionId(null)}
+        currentUser={currentUser}
+        isLoggedIn={true}
+        allPosts={posts}
+        showToast={showToast}
+        refreshPosts={refreshPosts}
+        repostDiscussion={repostDiscussion}
+      />
     </div>
   );
 };

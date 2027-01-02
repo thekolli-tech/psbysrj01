@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { PropertyCategorySelect } from '../properties/PropertyCategorySelect';
 import { DEFAULT_NEW_PROPERTY_TYPE } from '../../shared/propertyCategories';
+import { parseBudgetCrores } from '../../shared/requirementReview';
 import {
   ClipboardList,
   ShieldCheck,
@@ -116,11 +117,15 @@ export const PropertyRequirementView: React.FC<{ onOpenLoginModal?: () => void }
       onOpenLoginModal?.();
       return;
     }
+    const parsedBudget = parseBudgetCrores(budget);
+    if ('error' in parsedBudget) {
+      setError(parsedBudget.error);
+      return;
+    }
     setSaving(true);
     try {
       const locationFinal = location === 'Other Localities' ? (customLocation.trim() || 'Hyderabad') : location.trim();
-      const budgetClean = budget.trim();
-      const budgetFinal = budgetClean.toLowerCase().includes('cr') ? budgetClean : `₹${budgetClean} Cr`;
+      const budgetClean = String(parsedBudget.numeric);
       const detailParts = [
         size.trim() ? `Size: ${size.trim()} ${sizeUnit}` : '',
         `Possession: ${possession}`,
@@ -134,7 +139,7 @@ export const PropertyRequirementView: React.FC<{ onOpenLoginModal?: () => void }
         body: JSON.stringify({
           propertyType,
           location: locationFinal,
-          budget: budgetFinal,
+          budget: budgetClean,
           details: detailParts.join(' | ')
         })
       });
@@ -294,19 +299,37 @@ export const PropertyRequirementView: React.FC<{ onOpenLoginModal?: () => void }
 
                 <div>
                   <label htmlFor="requirement-budget" className="block text-xs font-bold text-[#030508] mb-1.5">
-                    Budget (in ₹ Crores) <span className="text-red-500">*</span>
+                    Budget (in ₹ Crores — numeric only) <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
                     <IndianRupee className="w-4 h-4 text-[#B49029] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       id="requirement-budget"
+                      type="number"
+                      inputMode="decimal"
+                      min="0.01"
+                      max="10000"
+                      step="0.01"
                       value={budget}
-                      maxLength={40}
-                      onChange={event => setBudget(event.target.value)}
-                      placeholder="e.g. 1.5 Cr or 2.25"
-                      className="w-full pl-9 pr-3.5 py-2.5 text-xs sm:text-sm border border-[#E8E4D8] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#B49029]/20 focus:border-[#B49029] transition-all"
+                      onKeyDown={event => {
+                        if (['e', 'E', '+', '-'].includes(event.key)) {
+                          event.preventDefault();
+                        }
+                      }}
+                      onChange={event => {
+                        const val = event.target.value;
+                        if (val === '' || /^\d*(\.\d{0,2})?$/.test(val)) {
+                          setBudget(val);
+                          if (error) setError('');
+                        }
+                      }}
+                      placeholder="e.g. 1.50"
+                      className="w-full pl-9 pr-12 py-2.5 text-xs sm:text-sm border border-[#E8E4D8] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#B49029]/20 focus:border-[#B49029] transition-all"
                       required
                     />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-mono font-bold text-[#9D731B] pointer-events-none">
+                      Cr
+                    </span>
                   </div>
                 </div>
               </div>

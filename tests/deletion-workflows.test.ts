@@ -109,7 +109,7 @@ test('Property Seeker requirement direct soft-deletion workflow', async (t) => {
   const createRes = await api('POST', '/api/requirements', {
     propertyType: 'Villa',
     location: 'Kokapet, Hyderabad',
-    budget: '₹4.5 Cr - ₹6 Cr',
+    budget: '4.5',
     details: 'Looking for west-facing high-floor villa with 4 car parks.'
   }, seekerCookie);
   assert.equal(createRes.status, 201, JSON.stringify(createRes.json));

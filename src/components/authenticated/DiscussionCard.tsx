@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CommunityPost } from '../../types';
 import { getSafeAvatar, DEFAULT_AVATAR } from '../../shared/avatar';
 import { communityPostShareUrl } from '../../shared/communityEngagement';
@@ -20,13 +20,17 @@ import {
   Pin,
   Check,
   Flag,
-  HelpCircle
+  HelpCircle,
+  BellPlus,
+  BellRing
 } from 'lucide-react';
 
 interface DiscussionCardProps {
   post: CommunityPost;
   onOpenDetail: (postId: string) => void;
   onUpvote?: (postId: string) => void;
+  onVote?: (postId: string, nextVote: 1 | -1 | 0) => Promise<{ agreeCount?: number; disagreeCount?: number; userVote?: number } | void> | void;
+  onFollow?: (postId: string) => Promise<{ following?: boolean } | void> | void;
   onBookmark?: (postId: string) => void;
   onShare?: (post: CommunityPost) => void;
   onReport?: (post: CommunityPost) => void;
@@ -53,35 +57,83 @@ export const DiscussionCard: React.FC<DiscussionCardProps> = ({
   post,
   onOpenDetail,
   onUpvote,
+  onVote,
+  onFollow,
   onBookmark,
   onShare,
   onReport,
   isBookmarked = false
 }) => {
+  const computedScore = (post.agreeCount ?? post.upvotes ?? 0) - (post.disagreeCount ?? 0);
   const [localVote, setLocalVote] = useState<number>(post.userVote || 0);
-  const [localScore, setLocalScore] = useState<number>(post.upvotes || 0);
+  const [localScore, setLocalScore] = useState<number>(computedScore);
+  const [isFollowing, setIsFollowing] = useState<boolean>(Boolean((post as any).isFollowing));
   const [copied, setCopied] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const handleVote = (e: React.MouseEvent, delta: 1 | -1) => {
+  useEffect(() => {
+    setLocalVote(post.userVote || 0);
+    setLocalScore((post.agreeCount ?? post.upvotes ?? 0) - (post.disagreeCount ?? 0));
+    setIsFollowing(Boolean((post as any).isFollowing));
+  }, [post.id, post.userVote, post.agreeCount, post.disagreeCount, post.upvotes, (post as any).isFollowing]);
+
+  const handleVote = async (e: React.MouseEvent, delta: 1 | -1) => {
     e.stopPropagation();
-    if (localVote === delta) {
-      setLocalVote(0);
-      setLocalScore(prev => prev - delta);
-    } else {
-      const adjustment = delta - localVote;
-      setLocalVote(delta);
-      setLocalScore(prev => prev + adjustment);
-    }
-    if (onUpvote) {
+    const prevVote = localVote;
+    const prevScore = localScore;
+    const nextVote: 1 | -1 | 0 = localVote === delta ? 0 : delta;
+    const adjustment = nextVote - prevVote;
+    setLocalVote(nextVote);
+    setLocalScore(prev => prev + adjustment);
+
+    if (onVote) {
+      try {
+        const res = await onVote(post.id, nextVote);
+        if (res && typeof res === 'object') {
+          if (typeof res.agreeCount === 'number' || typeof res.disagreeCount === 'number') {
+            setLocalScore((res.agreeCount ?? 0) - (res.disagreeCount ?? 0));
+          }
+          if (typeof res.userVote === 'number') {
+            setLocalVote(res.userVote);
+          }
+        }
+      } catch {
+        setLocalVote(prevVote);
+        setLocalScore(prevScore);
+      }
+    } else if (onUpvote) {
       onUpvote(post.id);
     }
   };
 
-  const handleShare = (e: React.MouseEvent) => {
+  const handleFollowClick = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://propertystudio.org';
+    if (!onFollow) return;
+    const prev = isFollowing;
+    setIsFollowing(!prev);
+    try {
+      const res = await onFollow(post.id);
+      if (res && typeof res === 'object' && typeof res.following === 'boolean') {
+        setIsFollowing(res.following);
+      }
+    } catch {
+      setIsFollowing(prev);
+    }
+  };
+
+  const handleShare = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://psbysrj01.vercel.app';
     const shareUrl = communityPostShareUrl(origin, post.id);
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: post.title, text: post.title, url: shareUrl });
+        if (onShare) onShare(post);
+        return;
+      } catch (err: any) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
     navigator.clipboard?.writeText(shareUrl).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
@@ -92,86 +144,163 @@ export const DiscussionCard: React.FC<DiscussionCardProps> = ({
   const isQuestion = post.postType === 'QUESTION';
   const isPinned = Boolean(post.isPinned);
 
+  // Extract top verified/advisor reply if present
+  const repliesList = Array.isArray((post as any).replies) ? (post as any).replies : [];
+  const topAdvisorReply =
+    repliesList.find(
+      (r: any) =>
+        r?.isAdvisor ||
+        r?.authorRole === 'SUPER_ADMIN' ||
+        r?.authorRole === 'DEVELOPER' ||
+        r?.authorRole === 'RERA_AGENT' ||
+        r?.authorRole === 'RERA_CONSULTANCY'
+    ) || repliesList[0];
+
   return (
     <article
       onClick={() => onOpenDetail(post.id)}
-      className="group relative bg-white border border-slate-200/90 hover:border-[#B99A24]/80 rounded-2xl p-4 sm:p-5 transition-all duration-200 shadow-xs hover:shadow-md cursor-pointer flex flex-col gap-3 text-slate-800"
-      style={{
-        transition: 'all 0.18s cubic-bezier(0.16, 1, 0.3, 1)'
-      }}
+      className="group relative ps-arch-card ps-arch-card-interactive p-4 sm:p-6 cursor-pointer flex gap-3 sm:gap-4 text-[#111622]"
     >
+      {/* Reddit/Quora-Style Vertical Vote Rail */}
+      <div
+        onClick={e => e.stopPropagation()}
+        className="flex flex-col items-center justify-start gap-0.5 py-2 px-1.5 rounded-2xl bg-[#F9F8F5] dark:bg-white/5 border border-[#E7E4DC] dark:border-white/10 shrink-0 self-start"
+      >
+        <button
+          type="button"
+          onClick={e => handleVote(e, 1)}
+          className={`p-1 rounded-xl transition-colors cursor-pointer ${
+            localVote === 1
+              ? 'bg-[#FBF5E4] text-[#9D731B]'
+              : 'text-[#5C6473] hover:text-[#B88924] hover:bg-white/70'
+          }`}
+          title="Upvote"
+          aria-label="Upvote"
+          aria-pressed={localVote === 1}
+        >
+          <ArrowBigUp className={`w-5 h-5 ${localVote === 1 ? 'fill-current' : ''}`} />
+        </button>
+
+        <span
+          className={`text-xs font-mono font-bold tabular-nums py-0.5 ${
+            localVote === 1
+              ? 'text-[#9D731B]'
+              : localVote === -1
+              ? 'text-indigo-600'
+              : 'text-[#111622]'
+          }`}
+        >
+          {localScore}
+        </span>
+
+        <button
+          type="button"
+          onClick={e => handleVote(e, -1)}
+          className={`p-1 rounded-xl transition-colors cursor-pointer ${
+            localVote === -1
+              ? 'bg-indigo-100/80 text-indigo-700'
+              : 'text-[#5C6473] hover:text-indigo-700 hover:bg-white/70'
+          }`}
+          title="Downvote"
+          aria-label="Downvote"
+          aria-pressed={localVote === -1}
+        >
+          <ArrowBigDown className={`w-5 h-5 ${localVote === -1 ? 'fill-current' : ''}`} />
+        </button>
+      </div>
+
+      {/* Main Card Content */}
+      <div className="flex-1 min-w-0 flex flex-col gap-3.5">
       {/* Pinned Indicator if present */}
       {isPinned && (
-        <div className="flex items-center gap-1.5 text-[11px] font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-md border border-amber-200/60 w-fit">
-          <Pin className="w-3 h-3 fill-amber-600 text-amber-600" />
-          <span>Pinned Announcement</span>
+        <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#9D731B] bg-[#FBF5E4] px-2.5 py-0.5 rounded-full border border-[#E8D5A3] w-fit">
+          <Pin className="w-3 h-3 fill-[#B88924] text-[#B88924]" />
+          <span>Pinned Intelligence Briefing</span>
         </div>
       )}
 
-      {/* Top Metadata Row */}
+      {/* Top Metadata Row: Category Badge, Author, Timestamp, Bookmark */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <img
             src={getSafeAvatar(post.attachments?.[0]?.url ? undefined : undefined) || DEFAULT_AVATAR}
             alt={post.authorName || 'User'}
-            className="w-8 h-8 rounded-full object-cover bg-slate-100 border border-slate-200 shrink-0"
+            className="w-8 h-8 rounded-full object-cover bg-[#F9F8F5] border border-[#E7E4DC] shrink-0"
             onError={e => {
               (e.currentTarget as HTMLImageElement).src = DEFAULT_AVATAR;
             }}
           />
 
-          <div className="min-w-0 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500">
-            {/* Community Pill */}
+          <div className="min-w-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#5C6473]">
+            <span
+              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold border ${
+                isQuestion
+                  ? 'bg-[#FBF5E4] text-[#9D731B] border-[#E8D5A3]'
+                  : 'bg-[#F9F8F5] text-[#111622] border-[#E7E4DC]'
+              }`}
+            >
+              {isQuestion ? <HelpCircle className="w-3 h-3 text-[#B88924]" /> : <Building className="w-3 h-3 text-[#B88924]" />}
+              {isQuestion ? 'Property Q&A' : (post.topic || 'Property Discussion')}
+            </span>
+
             {post.communityName && (
-              <span className="font-bold text-[#001C38] hover:text-[#B99A24] transition-colors truncate max-w-[160px] flex items-center gap-1">
-                <Building className="w-3 h-3 text-[#B99A24]" />
+              <span className="font-semibold text-[#111622] hover:text-[#B88924] transition-colors truncate max-w-[160px]">
                 {post.communityName}
               </span>
             )}
 
-            <span className="text-slate-300">•</span>
+            <span className="text-[#E7E4DC]">•</span>
 
-            {/* Author Name + Professional Designation */}
-            <span className="font-semibold text-slate-800 truncate">
+            <span className="font-semibold text-[#111622] truncate">
               {post.authorName || 'Community Member'}
             </span>
 
-            {post.authorProfession && (
-              <span className="text-[11px] text-slate-500 hidden sm:inline truncate max-w-[140px]">
-                ({post.authorProfession})
-              </span>
-            )}
-
-            {/* Verified Badge */}
             {(post.authorRole === 'DEVELOPER' || post.authorRole === 'SUPER_ADMIN' || post.authorRole === 'RERA_AGENT') && (
-              <span className="inline-flex items-center text-emerald-600" title="Verified Professional">
-                <ShieldCheck className="w-3.5 h-3.5 fill-emerald-100" />
+              <span className="inline-flex items-center text-[#B88924]" title="Verified Professional">
+                <ShieldCheck className="w-3.5 h-3.5 fill-[#FBF5E4]" />
               </span>
             )}
 
-            <span className="text-slate-300">•</span>
+            <span className="text-[#E7E4DC]">•</span>
 
-            {/* Relative Time */}
-            <span className="text-[11px] text-slate-400 flex items-center gap-1 shrink-0">
+            <span className="text-[11px] font-mono text-[#5C6473] flex items-center gap-1 shrink-0">
               <Clock className="w-3 h-3" />
               {formatRelativeTime(post.createdAt || (post as any).created_at)}
             </span>
           </div>
         </div>
 
-        {/* More Options Dropdown */}
-        <div className="relative shrink-0">
+        {/* Bookmark + More Options */}
+        <div className="flex items-center gap-1 shrink-0">
           <button
             type="button"
             onClick={e => {
               e.stopPropagation();
-              setMenuOpen(!menuOpen);
+              if (onBookmark) onBookmark(post.id);
             }}
-            className="p-1 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
-            aria-label="More options"
+            className={`p-1.5 rounded-xl transition-colors cursor-pointer ${
+              isBookmarked
+                ? 'text-[#B88924] bg-[#FBF5E4] border border-[#E8D5A3]'
+                : 'text-[#5C6473] hover:text-[#111622] hover:bg-[#F9F8F5]'
+            }`}
+            title={isBookmarked ? 'Saved to Bookmarks' : 'Bookmark discussion'}
+            aria-label="Bookmark"
           >
-            <MoreHorizontal className="w-4 h-4" />
+            <Bookmark className={`w-4 h-4 ${isBookmarked ? 'fill-current' : ''}`} />
           </button>
+
+          <div className="relative">
+            <button
+              type="button"
+              onClick={e => {
+                e.stopPropagation();
+                setMenuOpen(!menuOpen);
+              }}
+              className="p-1.5 text-[#5C6473] hover:text-[#111622] hover:bg-[#F9F8F5] rounded-xl transition-colors cursor-pointer"
+              aria-label="More options"
+            >
+              <MoreHorizontal className="w-4 h-4" />
+            </button>
 
           {menuOpen && (
             <div
@@ -217,6 +346,7 @@ export const DiscussionCard: React.FC<DiscussionCardProps> = ({
               )}
             </div>
           )}
+          </div>
         </div>
       </div>
 
@@ -226,16 +356,34 @@ export const DiscussionCard: React.FC<DiscussionCardProps> = ({
           e.stopPropagation();
           onOpenDetail(post.id);
         }}
-        className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-[#001C38] hover:text-[#B99A24] tracking-tight leading-snug cursor-pointer transition-colors"
+        className="font-display text-[18px] sm:text-[20px] font-extrabold text-[#111622] group-hover:text-[#B88924] tracking-[-0.015em] leading-[1.35] cursor-pointer transition-colors"
       >
         {post.title}
       </h3>
 
       {/* Post Body Description Preview */}
       {post.content && (
-        <p className="text-xs sm:text-sm text-slate-600 line-clamp-3 leading-relaxed whitespace-pre-line font-normal cursor-pointer">
+        <p className="text-[13.5px] text-[#5C6473] line-clamp-3 leading-[1.6] whitespace-pre-line font-normal cursor-pointer">
           {post.content}
         </p>
+      )}
+
+      {/* Inline Verified Advisor Preview Box */}
+      {topAdvisorReply && (
+        <div className="rounded-2xl bg-[#FBF5E4]/65 border border-[#E8D5A3]/80 px-3.5 py-2.5 flex items-start gap-2.5">
+          <ShieldCheck className="w-4 h-4 text-[#B88924] shrink-0 mt-0.5" />
+          <div className="min-w-0 text-xs">
+            <div className="flex items-center gap-1.5 font-display font-bold text-[#111622]">
+              <span>Verified Advisor Preview</span>
+              <span className="text-[10px] font-mono font-semibold text-[#9D731B]">
+                • {topAdvisorReply.authorName || 'Swamy Reddy Javidi'}
+              </span>
+            </div>
+            <p className="text-[12.5px] text-[#5C6473] line-clamp-2 leading-relaxed mt-0.5">
+              {topAdvisorReply.content || topAdvisorReply.body}
+            </p>
+          </div>
+        </div>
       )}
 
       {/* Attached Media: YouTube Video / Vimeo / Direct Video / Image */}
@@ -348,19 +496,25 @@ export const DiscussionCard: React.FC<DiscussionCardProps> = ({
         )}
       </div>
 
-      {/* Bottom Action Bar */}
-      <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs text-slate-500">
-        <div className="flex items-center gap-1 sm:gap-2">
-          {/* Upvote / Downvote Pill */}
+      {/* Bottom Reddit-Style Rounded Action Bar (No Repost Button) */}
+      <div className="flex items-center justify-between pt-2.5 border-t border-white/70 text-xs text-[#5C6473]">
+        <div className="flex items-center gap-2">
+          {/* Unified Vote Pill: [ ⇧ Score ⇩ ] */}
           <div
             onClick={e => e.stopPropagation()}
-            className="inline-flex items-center bg-slate-50 hover:bg-slate-100 rounded-full p-0.5 border border-slate-200 transition-colors"
+            className={`inline-flex items-center h-[34px] rounded-full px-1 border backdrop-blur-md transition-colors ${
+              localVote === 1
+                ? 'liquid-gold-pill text-[#664607]'
+                : localVote === -1
+                ? 'bg-indigo-100/75 border-indigo-200/85 text-indigo-800'
+                : 'bg-white/65 border-white/85 text-[#0F1523] shadow-2xs'
+            }`}
           >
             <button
               type="button"
               onClick={e => handleVote(e, 1)}
               className={`p-1.5 rounded-full transition-colors cursor-pointer ${
-                localVote === 1 ? 'text-[#B99A24] bg-amber-50 shadow-xs' : 'text-slate-400 hover:text-slate-700'
+                localVote === 1 ? 'text-[#664607]' : 'text-[#5C6473] hover:text-[#664607]'
               }`}
               title="Upvote"
               aria-label="Upvote"
@@ -368,7 +522,7 @@ export const DiscussionCard: React.FC<DiscussionCardProps> = ({
               <ArrowBigUp className="w-4 h-4 fill-current" />
             </button>
 
-            <span className={`px-1.5 text-xs font-bold ${localVote !== 0 ? 'text-[#B99A24]' : 'text-slate-700'}`}>
+            <span className="px-1.5 text-xs font-mono font-semibold tabular-nums">
               {localScore}
             </span>
 
@@ -376,7 +530,7 @@ export const DiscussionCard: React.FC<DiscussionCardProps> = ({
               type="button"
               onClick={e => handleVote(e, -1)}
               className={`p-1.5 rounded-full transition-colors cursor-pointer ${
-                localVote === -1 ? 'text-blue-600 bg-blue-50 shadow-xs' : 'text-slate-400 hover:text-slate-700'
+                localVote === -1 ? 'text-indigo-700' : 'text-[#5C6473] hover:text-indigo-700'
               }`}
               title="Downvote"
               aria-label="Downvote"
@@ -385,39 +539,74 @@ export const DiscussionCard: React.FC<DiscussionCardProps> = ({
             </button>
           </div>
 
-          {/* Comment Count Pill */}
+          {/* Comment Count Pill: [ 💬 Count ] */}
           <button
             type="button"
             onClick={e => {
               e.stopPropagation();
               onOpenDetail(post.id);
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-full font-semibold transition-colors cursor-pointer"
-            title="View discussion comments"
+            className="inline-flex items-center gap-1.5 h-[34px] px-3.5 bg-white/65 hover:bg-white/90 border border-white/85 backdrop-blur-md text-[#0F1523] rounded-full font-semibold transition-colors cursor-pointer shadow-2xs"
+            title="Open discussion drawer"
           >
-            <MessageSquare className="w-3.5 h-3.5 text-[#B99A24]" />
-            <span>{post.commentsCount || (post as any).replies?.length || 0}</span>
-            <span className="hidden sm:inline">Comments</span>
+            <MessageSquare className="w-3.5 h-3.5 text-[#5C6473]" />
+            <span className="font-mono font-semibold tabular-nums">
+              {post.commentsCount || (post as any).replies?.length || 0}
+            </span>
+          </button>
+
+          {/* Follow Discussion Pill */}
+          {onFollow && (
+            <button
+              type="button"
+              onClick={handleFollowClick}
+              className={`inline-flex items-center gap-1.5 h-[34px] px-3.5 rounded-full font-semibold transition-colors cursor-pointer border backdrop-blur-md shadow-2xs ${
+                isFollowing
+                  ? 'liquid-gold-pill text-[#664607]'
+                  : 'bg-white/65 hover:bg-white/90 border-white/85 text-[#0F1523]'
+              }`}
+              title={isFollowing ? 'Unfollow discussion' : 'Follow discussion'}
+            >
+              {isFollowing ? (
+                <BellRing className="w-3.5 h-3.5 text-[#664607]" />
+              ) : (
+                <BellPlus className="w-3.5 h-3.5 text-[#5C6473]" />
+              )}
+              <span>{isFollowing ? 'Following' : 'Follow'}</span>
+            </button>
+          )}
+
+          {/* Share Pill: [ ↪ Share ] (No Repost Button) */}
+          <button
+            type="button"
+            onClick={handleShare}
+            className="inline-flex items-center gap-1.5 h-[34px] px-3.5 bg-white/65 hover:bg-white/90 border border-white/85 backdrop-blur-md text-[#0F1523] rounded-full font-semibold transition-colors cursor-pointer shadow-2xs"
+            title="Share or copy discussion link"
+          >
+            {copied ? (
+              <Check className="w-3.5 h-3.5 text-emerald-600" />
+            ) : (
+              <Share2 className="w-3.5 h-3.5 text-[#5C6473]" />
+            )}
+            <span>{copied ? 'Copied' : 'Share'}</span>
           </button>
         </div>
 
-        {/* Bookmark Button */}
+        {/* Right-aligned Answer Question → link with subtle arrow translation */}
         <button
           type="button"
           onClick={e => {
             e.stopPropagation();
-            if (onBookmark) onBookmark(post.id);
+            onOpenDetail(post.id);
           }}
-          className={`p-1.5 rounded-full transition-colors cursor-pointer ${
-            isBookmarked
-              ? 'text-[#B99A24] bg-amber-50 hover:bg-amber-100'
-              : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100'
-          }`}
-          title={isBookmarked ? 'Saved to Bookmarks' : 'Bookmark discussion'}
-          aria-label="Bookmark"
+          className="group/ans inline-flex items-center gap-1 text-xs font-display font-bold text-[#111622] hover:text-[#B88924] transition-colors cursor-pointer"
         >
-          <Bookmark className={`w-4 h-4 ${isBookmarked ? 'fill-current' : ''}`} />
+          <span>Answer Question</span>
+          <span className="inline-block transition-transform duration-200 group-hover/ans:translate-x-1">
+            →
+          </span>
         </button>
+      </div>
       </div>
     </article>
   );

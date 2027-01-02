@@ -2,49 +2,13 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { useApp } from '../../context/AppContext';
 import { Star, Building2, MapPin, Users, Home, Plus, X, Check, ShieldCheck, Sparkles } from 'lucide-react';
 import { STAKEHOLDER_REVIEW_ROLES } from '../../shared/platformRoles';
+import { DEFAULT_REVIEW_ENTITIES, type ReviewCatalogEntity } from '../../shared/searchCatalog';
 
 type Listing = { id: string; title: string; category?: string };
 type PublicReview = { id: string; rating: number; body: string; authorName: string; createdAt: string };
 type OwnReview = PublicReview & { status: string; rejectionReason: string };
 
 type ReviewTab = 'ALL' | 'SOCIETY_PROJECT' | 'COLONY' | 'LOCALITY' | 'STAKEHOLDERS';
-
-const DEFAULT_REVIEW_ENTITIES: Listing[] = [
-  // Society / Project
-  { id: 'entity_proj_aparna_zenon', title: 'Aparna Zenon (Puppalaguda - Financial District)', category: 'SOCIETY_PROJECT' },
-  { id: 'entity_proj_myhome_bhooja', title: 'My Home Bhooja (HITEC City - Knowledge City)', category: 'SOCIETY_PROJECT' },
-  { id: 'entity_proj_jayabheri_the_peak', title: 'Jayabheri The Peak (Financial District)', category: 'SOCIETY_PROJECT' },
-  { id: 'entity_proj_rajapushpa_provincia', title: 'Rajapushpa Provincia (Narsingi - Outer Ring Road)', category: 'SOCIETY_PROJECT' },
-  { id: 'entity_proj_candeur_skyline', title: 'Candeur Skyline (Financial District)', category: 'SOCIETY_PROJECT' },
-  { id: 'entity_proj_sas_crown', title: 'SAS Crown (Kokapet Golden Mile)', category: 'SOCIETY_PROJECT' },
-  { id: 'entity_proj_prestige_tranquil', title: 'Prestige Tranquil (Kokapet)', category: 'SOCIETY_PROJECT' },
-
-  // Colony
-  { id: 'entity_colony_jubilee_officers', title: 'Jubilee Hills Officers Colony (Road No. 36)', category: 'COLONY' },
-  { id: 'entity_colony_banjara_rd12', title: 'Banjara Hills Road No. 12 Colony', category: 'COLONY' },
-  { id: 'entity_colony_madhapur_silicon', title: 'Madhapur Silicon Valley Colony', category: 'COLONY' },
-  { id: 'entity_colony_gachibowli_telecom', title: 'Gachibowli Telecom Nagar Colony', category: 'COLONY' },
-  { id: 'entity_colony_kondapur_raghavendra', title: 'Kondapur Raghavendra Colony', category: 'COLONY' },
-  { id: 'entity_colony_manikonda_green', title: 'Manikonda Puppalguda Green Valley', category: 'COLONY' },
-
-  // Locality
-  { id: 'entity_loc_kokapet_neopolis', title: 'Kokapet & Neopolis High-Rise Corridor', category: 'LOCALITY' },
-  { id: 'entity_loc_financial_district', title: 'Financial District & Nanakramguda', category: 'LOCALITY' },
-  { id: 'entity_loc_gachibowli_hitec', title: 'Gachibowli & HITEC City Corridor', category: 'LOCALITY' },
-  { id: 'entity_loc_tellapur_kollur', title: 'Tellapur & Kollur Growth Corridor', category: 'LOCALITY' },
-  { id: 'entity_loc_mokila_shankarpally', title: 'Mokila & Shankarpally Villa Zone', category: 'LOCALITY' },
-  { id: 'entity_loc_puppalaguda_narsingi', title: 'Puppalaguda & Narsingi Junction', category: 'LOCALITY' },
-
-  // Stakeholders
-  { id: 'entity_stakeholder_swamy_reddy', title: 'Swamy Reddy Javidi (CEO & Property Studio Secretariat)', category: 'STAKEHOLDERS' },
-  { id: 'entity_stakeholder_aparna_constructions', title: 'Aparna Constructions & Estates (Master Builder & Developer)', category: 'STAKEHOLDERS' },
-  { id: 'entity_stakeholder_my_home_group', title: 'My Home Group (Infrastructure & Township Developer)', category: 'STAKEHOLDERS' },
-  { id: 'entity_stakeholder_rajapushpa', title: 'Rajapushpa Properties (Premium High-Rise Developer)', category: 'STAKEHOLDERS' },
-  { id: 'entity_stakeholder_jayabheri', title: 'Jayabheri Properties (Integrated Township Developer)', category: 'STAKEHOLDERS' },
-  { id: 'entity_stakeholder_prestige', title: 'Prestige Group (Pan-India Master Developer)', category: 'STAKEHOLDERS' },
-  { id: 'entity_stakeholder_brigade', title: 'Brigade Group (Commercial & Residential Developer)', category: 'STAKEHOLDERS' },
-  { id: 'entity_stakeholder_sumadhura', title: 'Sumadhura Infracon (High-Rise Residential Developer)', category: 'STAKEHOLDERS' }
-];
 
 export const ReviewRatingView: React.FC<{ onOpenLoginModal?: () => void; initialTab?: ReviewTab }> = ({
   onOpenLoginModal,

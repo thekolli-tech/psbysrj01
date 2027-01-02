@@ -2,6 +2,7 @@
 
 ## Entity Summary
 - **Brand:** Property Studio
+- **Positioning:** Integrated Real Estate Media and Community Proptech Platform
 - **Leadership:** Swamy Reddy Javidi (Principal Advisor & Founder)
 - **Geography:** Hyderabad, Telangana, India (17.3850° N, 78.4867° E)
 - **Official URL:** https://psbysrj01.vercel.app/

@@ -4,6 +4,7 @@ import { getSafeAvatar, DEFAULT_AVATAR } from '../../shared/avatar';
 import { NotificationPanel } from './NotificationPanel';
 import { UserProfileMenu } from './UserProfileMenu';
 import { BrandLogo } from '../common/BrandLogo';
+import { useSelectedCorridor, HYDERABAD_CORRIDORS } from '../../shared/corridors';
 import {
   Search,
   Bell,
@@ -54,12 +55,7 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
 }) => {
   const [profileOpen, setProfileOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [selectedCity, setSelectedCity] = useState<string>(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('ps_selected_city') || 'Hyderabad';
-    }
-    return 'Hyderabad';
-  });
+  const [selectedCorridor, setSelectedCorridor] = useSelectedCorridor();
 
   const profileRef = useRef<HTMLDivElement>(null);
   const notificationsRef = useRef<HTMLDivElement>(null);
@@ -79,15 +75,15 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-2xs select-none">
+    <header className="sticky top-3 z-40 mx-3 sm:mx-4 mt-3 mb-2 liquid-glass rounded-[24px] select-none transition-all duration-300 text-[#0F1523]">
       <div className="max-w-[1600px] mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-6">
-        {/* Left: Mobile Menu Toggle + Amber PS Badge & Property Studio Brand */}
+        {/* Left: Mobile Menu Toggle + Brand Lockup */}
         <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           {onToggleMobileMenu && (
             <button
               type="button"
               onClick={onToggleMobileMenu}
-              className="p-1.5 text-slate-500 hover:text-slate-800 lg:hidden rounded-xl hover:bg-slate-100 cursor-pointer"
+              className="p-1.5 text-[#5C6473] hover:text-[#111622] lg:hidden rounded-xl hover:bg-[#F9F8F5] cursor-pointer"
               aria-label="Toggle menu"
             >
               <Menu className="w-5 h-5" />
@@ -96,98 +92,69 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
 
           <div
             onClick={onNavigateHome}
-            className="flex items-center cursor-pointer group"
+            className="flex items-center gap-2.5 cursor-pointer group"
             title="Property Studio Home"
           >
-            <BrandLogo variant="compact" size="sm" className="h-8 sm:h-10 w-auto object-contain" />
+            <BrandLogo variant="compact" size="sm" className="h-8 sm:h-9 w-auto object-contain" />
+            <div className="hidden sm:flex flex-col leading-none">
+              <span className="font-display font-extrabold text-sm tracking-tight text-[#111622]">
+                PROPERTY STUDIO
+              </span>
+              <span className="text-[9px] font-mono uppercase tracking-[0.12em] text-[#B88924] font-semibold mt-0.5">
+                REAL ESTATE • VISUAL STORIES • MARKET TRENDS & INSIGHTS
+              </span>
+            </div>
           </div>
         </div>
 
-        {/* Center: Global Search Pill Bar (Desktop & Tablets) */}
+        {/* Center: Global Search Pill Bar (⌘ K) */}
         <div className="hidden md:flex flex-1 max-w-2xl px-2 sm:px-4">
           <div
             onClick={onOpenSearch}
-            className="group relative flex items-center w-full bg-slate-100/90 hover:bg-slate-100 rounded-full px-4 py-2 border border-slate-200/80 hover:border-slate-300 transition-all cursor-pointer shadow-inner"
+            className="group relative flex items-center w-full bg-[#F9F8F5] hover:bg-white rounded-full px-4 py-2 border border-[#E7E4DC] hover:border-[#B88924] transition-all cursor-pointer shadow-[inset_0_1px_2px_rgba(17,22,34,0.03)]"
           >
-            <Search className="w-4 h-4 text-slate-400 group-hover:text-[#B49029] transition-colors shrink-0" />
-            <span className="ml-2.5 text-xs text-slate-400 group-hover:text-slate-600 truncate flex-1">
-              Search projects, communities, questions...
+            <Search className="w-4 h-4 text-[#5C6473] group-hover:text-[#B88924] transition-colors shrink-0" />
+            <span className="ml-2.5 text-xs text-[#5C6473] group-hover:text-[#111622] truncate flex-1 font-medium">
+              Search projects, corridors, RERA Q&A...
             </span>
-            <div className="hidden sm:flex items-center gap-0.5 text-[10px] font-mono font-bold text-slate-400 bg-white px-2 py-0.5 rounded-full border border-slate-200 shadow-2xs shrink-0">
+            <div className="hidden sm:flex items-center gap-0.5 text-[10px] font-mono font-bold text-[#111622] bg-white px-2 py-0.5 rounded-full border border-[#E7E4DC] shadow-2xs shrink-0">
               <Command className="w-2.5 h-2.5" />
               <span>K</span>
             </div>
           </div>
         </div>
 
-        {/* Right: Search (Mobile) | City Selector | Wallet ₹ [BAL] + | Notifications | User Avatar */}
+        {/* Right: Search (Mobile) | Hyderabad Micro-Market Switcher | Advisory Wallet | Notifications | Role-Switcher Avatar */}
         <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
           {/* Mobile Search Icon Trigger */}
           <button
             type="button"
             onClick={onOpenSearch}
-            className="md:hidden p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer shrink-0"
+            className="md:hidden p-1.5 text-[#5C6473] hover:text-[#111622] hover:bg-[#F9F8F5] rounded-xl transition-colors cursor-pointer shrink-0"
             title="Search projects, communities, questions..."
             aria-label="Search"
           >
-            <Search className="w-4 h-4 text-[#B49029]" />
+            <Search className="w-4 h-4 text-[#B88924]" />
           </button>
 
-          {/* City Selector (Desktop) */}
-          <div className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-bold text-slate-700">
-            <MapPin className="w-3.5 h-3.5 text-[#B49029] shrink-0" />
-            <select
-              value={selectedCity}
-              onChange={(e) => {
-                const newCity = e.target.value;
-                setSelectedCity(newCity);
-                try {
-                  localStorage.setItem('ps_selected_city', newCity);
-                } catch {}
-              }}
-              className="bg-transparent text-slate-800 font-bold text-xs focus:outline-none cursor-pointer"
-              aria-label="Select City"
-            >
-              <option value="Hyderabad">Hyderabad</option>
-              <option value="Bengaluru">Bengaluru</option>
-              <option value="Mumbai">Mumbai</option>
-              <option value="Chennai">Chennai</option>
-              <option value="Delhi-NCR">Delhi-NCR</option>
-              <option value="Pune">Pune</option>
-            </select>
-            <ChevronDown className="w-3 h-3 text-slate-400" />
+          {/* Fixed Location Pill: Hyderabad */}
+          <div className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/65 border border-white/85 text-xs font-display font-bold text-[#0F1523] shadow-2xs shrink-0">
+            <MapPin className="w-3.5 h-3.5 text-[#B88924] shrink-0" />
+            <span>Hyderabad</span>
           </div>
 
-          {/* About Us Navigation Button (Desktop) */}
-          {onNavigateAbout && (
-            <button
-              type="button"
-              onClick={onNavigateAbout}
-              className={`hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
-                activeView === 'ABOUT'
-                  ? 'bg-[#182A3E] text-white border-[#182A3E] shadow-sm'
-                  : 'bg-white text-slate-700 border-slate-200/90 hover:bg-slate-50 hover:text-slate-900'
-              }`}
-              title="About Property Studio"
-              aria-label="About Property Studio"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#B49029]" />
-              <span>About Us</span>
-            </button>
-          )}
-
-          {/* Wallet Balance Pill Matching PDF: ₹ [BAL] + */}
+          {/* Advisory Wallet Balance Pill: ₹ 0 + */}
           <button
             type="button"
             onClick={onOpenWallet}
-            className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-[#B49029] text-xs font-bold transition-colors cursor-pointer shadow-2xs shrink-0"
-            title="Wallet Balance & Top Up"
+            className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-[#FBF5E4] hover:bg-[#F6EAD0] border border-[#E8D5A3] text-[#111622] text-xs font-bold transition-colors cursor-pointer shadow-2xs shrink-0"
+            title="Advisory Wallet Balance & Top Up"
           >
-            <Wallet className="w-3.5 h-3.5 text-[#B49029] shrink-0" />
-            <span className="font-mono text-[11px] sm:text-xs">
+            <Wallet className="w-3.5 h-3.5 text-[#B88924] shrink-0" />
+            <span className="font-mono text-[11px] sm:text-xs font-semibold">
               ₹ {currentUser.walletBalance?.toLocaleString('en-IN') ?? '0'}
             </span>
-            <span className="text-[10px] sm:text-[11px] font-black text-amber-700 hidden min-[400px]:inline">+</span>
+            <span className="text-[10px] sm:text-[11px] font-black text-[#B88924] hidden min-[400px]:inline">+</span>
           </button>
 
           {/* Notifications Bell */}

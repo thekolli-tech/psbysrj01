@@ -9,14 +9,12 @@ import { REQUESTED_END_USER_NAV, linkedEndUserNavigation, roleUtilityDestination
 import { readRequirementInput, readReviewInput } from '../src/shared/requirementReview.ts';
 import { POSTGRES_ADDITIVE_SQL, schemaSqlIsNonDestructive } from '../src/server/platformSchema.ts';
 
-const appSource = readFileSync(join(import.meta.dirname, '../src/App.tsx'), 'utf8');
+const footerSource = readFileSync(join(import.meta.dirname, '../src/components/common/PlatformFooter.tsx'), 'utf8');
 
 test('official X URL keeps the trailing underscore', () => {
-  assert.match(appSource, /href="https:\/\/x\.com\/propertystudio_"/);
-  assert.match(appSource, /@propertystudio_\s*<\/span>/);
-  assert.match(appSource, /instagram\.com\/propertystudio_srj/);
-  assert.doesNotMatch(appSource, /https:\/\/x\.com\/propertystudio(?!_)/);
-  assert.doesNotMatch(appSource, /@propertystudio\s*<\/span>/);
+  assert.match(footerSource, /href="https:\/\/x\.com\/propertystudio_"/);
+  assert.match(footerSource, /instagram\.com\/propertystudio_srj/);
+  assert.doesNotMatch(footerSource, /https:\/\/x\.com\/propertystudio(?!_)/);
 });
 
 test('end-user navigation includes requirement and review routes', () => {
@@ -43,7 +41,7 @@ test('requirement and review input is validated without trusting client totals',
   const requirement = readRequirementInput({
     propertyType: 'Villa',
     location: 'Kokapet',
-    budget: '1 Cr',
+    budget: '1',
     details: 'East facing',
     phone: '+919000000000',
     seekerId: 'user_other'
@@ -51,7 +49,7 @@ test('requirement and review input is validated without trusting client totals',
   assert.deepEqual(requirement, {
     propertyType: 'Villa',
     location: 'Kokapet',
-    budget: '1 Cr',
+    budget: '₹1 Cr',
     details: 'East facing'
   });
   const stakeholder = readReviewInput({ entityType: 'USER', entityId: 'user_1', rating: 5, body: 'Hello' });
@@ -183,11 +181,31 @@ test('requirements stay private and reviews are moderated before they affect the
     propertyType: 'Not a catalog type',
     phone: seekerPhone
   }, seekerCookie)).status, 400);
+  assert.equal((await api('POST', '/api/requirements', {
+    propertyType: 'Villa',
+    location: 'Kokapet',
+    budget: '1 Cr'
+  }, seekerCookie)).status, 400);
+  assert.equal((await api('POST', '/api/requirements', {
+    propertyType: 'Villa',
+    location: 'Kokapet',
+    budget: '-2.5'
+  }, seekerCookie)).status, 400);
+  assert.equal((await api('POST', '/api/requirements', {
+    propertyType: 'Villa',
+    location: 'Kokapet',
+    budget: '0'
+  }, seekerCookie)).status, 400);
+  assert.equal((await api('POST', '/api/requirements', {
+    propertyType: 'Villa',
+    location: 'Kokapet',
+    budget: 'abc'
+  }, seekerCookie)).status, 400);
 
   const created = await api('POST', '/api/requirements', {
     propertyType: 'Villa',
     location: 'Kokapet',
-    budget: '1 Cr',
+    budget: '1',
     details: 'East facing plot',
     phone: seekerPhone,
     email: 'phase5.seeker@example.com',

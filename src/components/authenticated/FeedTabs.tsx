@@ -22,7 +22,7 @@ export const FeedTabs: React.FC<FeedTabsProps> = ({
   ];
 
   return (
-    <div className="flex items-center gap-1 border-b border-slate-200/80 bg-white/80 backdrop-blur-xs px-2 sm:px-4 pt-1 rounded-t-2xl">
+    <div className="flex items-center gap-1 border-b border-white/75 bg-white/45 backdrop-blur-sm px-2 sm:px-4 pt-1">
       {tabs.map(tab => {
         const Icon = tab.icon;
         const isActive = activeTab === tab.id;

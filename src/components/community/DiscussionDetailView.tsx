@@ -82,6 +82,8 @@ export const DiscussionDetailView: React.FC<DiscussionDetailViewProps> = ({
   const [isVotingPost, setIsVotingPost] = useState(false);
   const [isBookmarkingPost, setIsBookmarkingPost] = useState(false);
   const [isFollowingPost, setIsFollowingPost] = useState(false);
+  const [isFollowingAuthor, setIsFollowingAuthor] = useState<boolean>(false);
+  const [isTogglingAuthorFollow, setIsTogglingAuthorFollow] = useState(false);
   const [isRepostingPost, setIsRepostingPost] = useState(false);
   const [isVotingPoll, setIsVotingPoll] = useState(false);
 
@@ -329,6 +331,31 @@ export const DiscussionDetailView: React.FC<DiscussionDetailViewProps> = ({
       showToast(err.message || 'Vote was not saved.');
     } finally {
       setIsVotingPost(false);
+    }
+  };
+
+  // Follow / Unfollow Author
+  const handleFollowAuthor = async () => {
+    if (!post?.authorId) return;
+    if (!isLoggedIn) {
+      showToast('Please sign in to follow community members.');
+      onOpenLoginModal?.();
+      return;
+    }
+    const prev = isFollowingAuthor;
+    setIsFollowingAuthor(!prev);
+    setIsTogglingAuthorFollow(true);
+    try {
+      const response = await fetch(`/api/users/${encodeURIComponent(post.authorId)}/follow`, { method: 'POST' });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not update author follow status.');
+      setIsFollowingAuthor(Boolean(data.following));
+      showToast(data.following ? `Following ${post.authorName || 'author'}.` : `Unfollowed ${post.authorName || 'author'}.`);
+    } catch (err: any) {
+      setIsFollowingAuthor(prev);
+      showToast(err.message || 'Could not update author follow status.');
+    } finally {
+      setIsTogglingAuthorFollow(false);
     }
   };
 
@@ -864,6 +891,20 @@ export const DiscussionDetailView: React.FC<DiscussionDetailViewProps> = ({
                   <span className="text-[11px] text-slate-500 hidden sm:inline">
                     • {post.authorProfession}
                   </span>
+                )}
+                {post.authorId && post.authorId !== currentUser?.id && (
+                  <button
+                    type="button"
+                    disabled={isTogglingAuthorFollow}
+                    onClick={handleFollowAuthor}
+                    className={`ml-1 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold border transition-colors cursor-pointer ${
+                      isFollowingAuthor
+                        ? 'bg-[#FBF5E4] text-[#664607] border-[#E8D5A3]'
+                        : 'bg-slate-100 hover:bg-amber-50 text-slate-700 hover:text-amber-800 border-slate-200'
+                    }`}
+                  >
+                    {isFollowingAuthor ? '✓ Following Author' : '+ Follow Author'}
+                  </button>
                 )}
               </div>
               <div className="flex items-center gap-2 text-[11px] text-slate-400 font-mono mt-0.5">

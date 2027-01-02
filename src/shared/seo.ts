@@ -128,9 +128,9 @@ export function getSeoForView(
       };
     case 'ABOUT':
       return {
-        title: 'About Property Studio & Swamy Reddy Javidi | Hyderabad Advisory',
+        title: 'About Property Studio | Integrated Real Estate Media & Community Proptech Platform',
         description:
-          'Learn about Property Studio, Principal Advisor Swamy Reddy Javidi, and our TG-RERA-first Hyderabad real estate intelligence mission.',
+          'Property Studio by Swamy Reddy Javidi — Integrated Real Estate Media and Community Proptech Platform with Visual Stories, Market Trends & Insights, and TG-RERA due diligence.',
         canonicalPath: '/about',
         robots: 'index, follow',
         breadcrumbName: 'About Us'
@@ -163,9 +163,9 @@ export function getSeoForView(
     case 'HOME':
     default:
       return {
-        title: 'Property Studio by Swamy Reddy Javidi — Hyderabad Real Estate Intelligence',
+        title: 'Property Studio — Integrated Real Estate Media & Community Proptech Platform',
         description:
-          'Hyderabad real estate intelligence, TG-RERA due diligence, corridor pricing index (Neopolis, Financial District, Tellapur, Gachibowli), and verified community Q&A.',
+          'Integrated Real Estate Media and Community Proptech Platform featuring Real Estate, Visual Stories, Market Trends & Insights, TG-RERA due diligence, and verified community Q&A.',
         canonicalPath: currentPath && currentPath !== '/' ? currentPath : '/',
         robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
         breadcrumbName: 'Home'
@@ -218,8 +218,10 @@ export function usePageSeo(view: ViewType, currentPath: string, isNotFound = fal
     upsertMeta('property', 'og:title', seo.title);
     upsertMeta('property', 'og:description', seo.description);
     upsertMeta('property', 'og:url', canonicalUrl);
+    upsertMeta('property', 'og:image', `${SITE_ORIGIN}/brand/og-share-thumbnail.png`);
     upsertMeta('name', 'twitter:title', seo.title);
     upsertMeta('name', 'twitter:description', seo.description);
+    upsertMeta('name', 'twitter:image', `${SITE_ORIGIN}/brand/og-share-thumbnail.png`);
     upsertCanonical(canonicalUrl);
 
     const itemListElement: Array<Record<string, unknown>> = [

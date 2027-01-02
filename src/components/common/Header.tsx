@@ -6,7 +6,6 @@ import { linkedEndUserNavigation, roleUtilityDestinations } from '../../shared/e
 import { BrandLogo } from './BrandLogo';
 import { getSafeAvatar, DEFAULT_AVATAR } from '../../shared/avatar';
 import { useSelectedCorridor, HYDERABAD_CORRIDORS } from '../../shared/corridors';
-import { useTheme } from '../../shared/theme';
 import {
   Wallet,
   LogIn,
@@ -111,7 +110,6 @@ export const Header: React.FC<HeaderProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const [selectedCorridor, setSelectedCorridor] = useSelectedCorridor();
-  const [theme, toggleTheme] = useTheme();
 
   const profileRef = useRef<HTMLDivElement>(null);
   const navLinks = linkedEndUserNavigation();
@@ -156,7 +154,7 @@ export const Header: React.FC<HeaderProps> = ({
           <span className="text-[#E8D5A3] font-display font-extrabold tracking-wider">PROPERTY STUDIO</span>
           <span className="text-slate-600" aria-hidden="true">|</span>
           <span className="text-slate-300 tracking-[0.14em] text-[10px] uppercase font-semibold">
-            REAL ESTATE • DESIGN • ADVISORY
+            REAL ESTATE • VISUAL STORIES • MARKET TRENDS & INSIGHTS
           </span>
         </div>
 
@@ -184,7 +182,7 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Main Navigation Bar */}
-      <div className="w-full px-4 sm:px-6 lg:px-8 min-h-16 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-2 py-2">
+      <div className="w-full px-3 sm:px-5 lg:px-6 min-h-16 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-2 py-2">
         {/* Zone 1: Brand Lockup */}
         <div className="flex items-center shrink-0">
           <button
@@ -200,8 +198,8 @@ export const Header: React.FC<HeaderProps> = ({
               <span className="font-display font-extrabold text-sm tracking-tight text-[#111622]">
                 PROPERTY STUDIO
               </span>
-              <span className="text-[9px] font-mono uppercase tracking-[0.14em] text-[#B88924] font-semibold mt-0.5">
-                REAL ESTATE • DESIGN • ADVISORY
+              <span className="text-[9px] font-mono uppercase tracking-[0.12em] text-[#B88924] font-semibold mt-0.5">
+                REAL ESTATE • VISUAL STORIES • MARKET TRENDS & INSIGHTS
               </span>
             </div>
           </button>
@@ -303,25 +301,6 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           )}
 
-          {/* About Us Navigation Button */}
-          <button
-            type="button"
-            onClick={() => {
-              setActiveView('ABOUT');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className={`hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer shrink-0 ${
-              activeView === 'ABOUT'
-                ? 'bg-[#B99A24] text-[#111111] border-[#B99A24] shadow-xs'
-                : 'bg-[#F8F8F6] text-[#111111] border-[#E8E8E3] hover:border-[#B99A24] hover:text-black'
-            }`}
-            title="About Property Studio"
-            aria-label="About Property Studio"
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-[#B99A24]" />
-            <span>About Us</span>
-          </button>
-
           {/* Advisory Wallet Balance Pill: ₹ 0 + */}
           <button
             type="button"
@@ -335,36 +314,6 @@ export const Header: React.FC<HeaderProps> = ({
               ₹ {isLoggedIn ? walletBalance.toLocaleString('en-IN') : '0'}
             </span>
             <span className="text-[11px] font-black text-[#B88924]">+</span>
-          </button>
-
-          {/* Ask AI Assistant Trigger */}
-          <button
-            type="button"
-            onClick={() => window.dispatchEvent(new CustomEvent('ps:open-ai'))}
-            className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0E131F] hover:bg-[#171F33] text-white border border-[#C89D3C]/40 text-xs font-bold transition-colors cursor-pointer shrink-0"
-            title="Ask Property Studio AI"
-            aria-label="Ask Property Studio AI"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-[#E5C983]" />
-            <span>Ask AI</span>
-          </button>
-
-          {/* Dark / Light Theme Toggle Switch */}
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#1A2336] border border-slate-200 dark:border-white/15 hover:border-[#B4842A] text-xs font-semibold text-[#0E131F] dark:text-slate-100 transition-colors cursor-pointer shrink-0"
-            title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-          >
-            {theme === 'dark' ? (
-              <Sun className="w-3.5 h-3.5 text-[#E5C983]" />
-            ) : (
-              <Moon className="w-3.5 h-3.5 text-[#0E131F]" />
-            )}
-            <span className="hidden xl:inline text-[11px] font-medium">
-              {theme === 'dark' ? 'Light' : 'Dark'}
-            </span>
           </button>
 
           {/* Notification Indicator */}
