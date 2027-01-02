@@ -6,11 +6,8 @@ import { MobileNavigation } from './MobileNavigation';
 import { CommunityFeed } from './CommunityFeed';
 import { PostComposer, ComposerMode } from './PostComposer';
 import { TopicRecommendations } from './TopicRecommendations';
-import { SuggestedCommunities } from './SuggestedCommunities';
 import { TrendingDiscussions } from './TrendingDiscussions';
 import { UpcomingLiveSessions } from './UpcomingLiveSessions';
-import { ProfessionalRecommendations } from './ProfessionalRecommendations';
-import { CorridorPulseCard } from '../common/CorridorPulseCard';
 import { ThreadDrawer } from '../common/ThreadDrawer';
 import { UniversalSearchModal } from '../common/UniversalSearchModal';
 import { MobileSocialSection } from '../common/MobileSocialSection';
@@ -199,39 +196,21 @@ export const AuthenticatedAppLayout: React.FC<AuthenticatedAppLayoutProps> = ({
                 {/* Right Column: Contextual Discovery Sidebar (Lightweight desktop discovery) */}
                 {!isWideView && (
                   <div className="hidden xl:flex flex-col gap-4 w-72 2xl:w-80 shrink-0 sticky top-20">
-            <CorridorPulseCard />
+                    <TopicRecommendations
+                      userInterests={currentUser.interests}
+                      selectedTopic={selectedTopicFilter}
+                      onSelectTopic={t => setSelectedTopicFilter(t)}
+                    />
 
-            <TopicRecommendations
-              userInterests={currentUser.interests}
-              selectedTopic={selectedTopicFilter}
-              onSelectTopic={t => setSelectedTopicFilter(t)}
-            />
+                    <TrendingDiscussions
+                      posts={communityPosts || []}
+                      onOpenDetail={postId => setDrawerPostId(postId)}
+                    />
 
-            <SuggestedCommunities
-              communities={communities}
-              onSelectCommunity={commId => {
-                const comm = communities.find(c => c.id === commId);
-                if (comm) setSelectedTopicFilter(comm.name);
-              }}
-              onJoinCommunity={joinCommunity}
-              onLeaveCommunity={leaveCommunity}
-              onViewAll={() => handleNavSelect('COMMUNITIES')}
-            />
-
-            <TrendingDiscussions
-              posts={communityPosts || []}
-              onOpenDetail={postId => setDrawerPostId(postId)}
-            />
-
-            <UpcomingLiveSessions
-              onJoinSession={() => setActiveView('CONFERENCE')}
-            />
-
-            <ProfessionalRecommendations
-              onExploreDirectory={() => setActiveView('LEADS_MARKET')}
-              onConnect={name => showToast(`Connected with ${name}! Enquiries logged in your workspace.`)}
-            />
-          </div>
+                    <UpcomingLiveSessions
+                      onJoinSession={() => setActiveView('CONFERENCE')}
+                    />
+                  </div>
                 )}
               </>
             );
