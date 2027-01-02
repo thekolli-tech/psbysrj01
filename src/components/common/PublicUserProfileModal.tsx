@@ -139,13 +139,15 @@ export const PublicUserProfileModal: React.FC<PublicUserProfileModalProps> = ({
 
   const posts: any[] = Array.isArray(profile?.recentPosts) ? profile.recentPosts : [];
   const totalContributions = Number(profile?.stats?.totalPosts || 0) + Number(profile?.stats?.totalAnswers || 0);
-  const totalKarma = posts.reduce((acc, p) => acc + Math.max(0, Number(p.agreeCount ?? p.upvotes ?? 0) - Number(p.disagreeCount ?? 0)), 0);
-  const handleSlug = profile?.publicId || (profile?.name ? profile.name.toLowerCase().replace(/[^a-z0-9]+/g, '') : 'member');
+  const studioScore = posts.reduce((acc, p) => acc + Math.max(0, Number(p.agreeCount ?? p.upvotes ?? 0) - Number(p.disagreeCount ?? 0)), 0);
+  const handleSlug = profile?.name
+    ? profile.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'member'
+    : 'member';
   const joinedYear = profile?.createdAt ? new Date(profile.createdAt).getFullYear() : 2027;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-5 bg-[#030508]/65 backdrop-blur-sm animate-in fade-in duration-150"
+      className="fixed inset-0 z-[90] flex items-center justify-center p-2.5 sm:p-5 bg-[#030508]/65 backdrop-blur-sm animate-in fade-in duration-150"
       onClick={onClose}
     >
       <div
@@ -213,7 +215,7 @@ export const PublicUserProfileModal: React.FC<PublicUserProfileModalProps> = ({
                         )}
                       </div>
                       <div className="text-xs text-[#5C6473] font-mono mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                        <span>u/{handleSlug}</span>
+                        <span>p/{handleSlug}</span>
                         <span>•</span>
                         <span className="font-semibold text-[#111622]">{followerCount} followers</span>
                         <span>•</span>
@@ -335,8 +337,8 @@ export const PublicUserProfileModal: React.FC<PublicUserProfileModalProps> = ({
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <div className="font-mono font-extrabold text-base text-[#111622]">{totalKarma}</div>
-                      <div className="text-[11px] text-[#5C6473]">Karma</div>
+                      <div className="font-mono font-extrabold text-base text-[#111622]">{studioScore}</div>
+                      <div className="text-[11px] text-[#5C6473]">Studio Score</div>
                     </div>
                     <div>
                       <div className="font-mono font-extrabold text-base text-[#111622]">{totalContributions}</div>
