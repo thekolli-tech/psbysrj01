@@ -250,9 +250,9 @@ export const PublicRedditHome: React.FC<PublicRedditHomeProps> = ({
 
           {/* COLUMN 2: CENTER STAGE */}
           <section className="flex-1 min-w-0 space-y-4 w-full">
-            {/* Top Stage Switcher + Real-Time Intelligence Network Status */}
-            <div className="ps-arch-card p-2 sm:p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-              <div className="flex flex-wrap items-center gap-1 bg-[#F9F8F5] p-1 rounded-2xl border border-[#E7E4DC]">
+            {/* Centered Compact Stage Switcher */}
+            <div className="flex justify-center">
+              <div className="ps-arch-card p-1.5 inline-flex flex-wrap items-center justify-center gap-1">
                 {([
                   { id: 'DISCUSSIONS', label: 'Community Discussions', icon: MessageSquare },
                   { id: 'WORKSPACE', label: 'My Workspace & Enquiries', icon: Briefcase }
@@ -281,13 +281,6 @@ export const PublicRedditHome: React.FC<PublicRedditHomeProps> = ({
                     </button>
                   );
                 })}
-              </div>
-
-              <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-[#F9F8F5] border border-[#E7E4DC] text-[11px] font-mono text-[#5C6473] shrink-0 self-start sm:self-auto">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="font-semibold text-[#111622]">Real-Time Intelligence Network</span>
-                <span className="text-[#E7E4DC]">•</span>
-                <span>{filteredPosts.length}</span>
               </div>
             </div>
 
