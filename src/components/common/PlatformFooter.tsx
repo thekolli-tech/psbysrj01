@@ -174,11 +174,11 @@ export const PlatformFooter: React.FC<PlatformFooterProps> = ({
             </span>
           </div>
 
-          <div className="flex items-center gap-3 flex-wrap justify-center lg:justify-end">
+          <div className="flex items-center gap-2.5 flex-wrap justify-center lg:justify-end">
             <button
               type="button"
               onClick={() => handleNav('ABOUT')}
-              className="hover:text-slate-900 hover:underline cursor-pointer transition-colors font-semibold text-slate-700"
+              className="hover:text-slate-900 hover:underline cursor-pointer transition-colors font-semibold text-slate-700 whitespace-nowrap"
             >
               About Us
             </button>
@@ -186,7 +186,7 @@ export const PlatformFooter: React.FC<PlatformFooterProps> = ({
             <button
               type="button"
               onClick={() => handleNav('PRIVACY')}
-              className="hover:text-slate-900 hover:underline cursor-pointer transition-colors"
+              className="hover:text-slate-900 hover:underline cursor-pointer transition-colors whitespace-nowrap"
             >
               Privacy Policy
             </button>
@@ -194,17 +194,9 @@ export const PlatformFooter: React.FC<PlatformFooterProps> = ({
             <button
               type="button"
               onClick={() => handleNav('TERMS')}
-              className="hover:text-slate-900 hover:underline cursor-pointer transition-colors"
+              className="hover:text-slate-900 hover:underline cursor-pointer transition-colors whitespace-nowrap"
             >
               Terms & Conditions
-            </button>
-            <span className="text-slate-300">·</span>
-            <button
-              type="button"
-              onClick={() => handleNav('CHAT')}
-              className="hover:text-slate-900 hover:underline cursor-pointer transition-colors"
-            >
-              Contact Secretariat
             </button>
             {onOpenSupport && (
               <>
@@ -212,7 +204,7 @@ export const PlatformFooter: React.FC<PlatformFooterProps> = ({
                 <button
                   type="button"
                   onClick={onOpenSupport}
-                  className="text-[#B49029] hover:underline font-semibold cursor-pointer transition-colors flex items-center gap-1"
+                  className="text-[#B49029] hover:underline font-semibold cursor-pointer transition-colors inline-flex items-center gap-1 whitespace-nowrap"
                 >
                   <LifeBuoy className="w-3 h-3" />
                   <span>Support Desk</span>
