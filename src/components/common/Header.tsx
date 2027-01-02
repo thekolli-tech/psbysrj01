@@ -182,7 +182,7 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Main Navigation Bar */}
-      <div className="w-full px-3 sm:px-5 lg:px-6 min-h-16 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-2 py-2">
+      <div className="w-full max-w-[1920px] mx-auto px-3 sm:px-5 lg:px-6 min-h-16 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-2 py-2">
         {/* Zone 1: Brand Lockup */}
         <div className="flex items-center shrink-0">
           <button

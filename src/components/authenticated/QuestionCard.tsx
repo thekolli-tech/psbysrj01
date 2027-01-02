@@ -292,8 +292,8 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
       )}
 
       {/* Reddit-Style Rounded Action Bar (No Repost Button) */}
-      <div className="flex items-center justify-between pt-2.5 border-t border-white/70 text-xs pl-1.5">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-white/70 text-xs pl-1.5">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           {/* Comment Count Pill [ 💬 Count ] */}
           <button
             type="button"

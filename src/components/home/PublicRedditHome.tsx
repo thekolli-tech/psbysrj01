@@ -254,7 +254,7 @@ export const PublicRedditHome: React.FC<PublicRedditHomeProps> = ({
           <section className="flex-1 min-w-0 space-y-4 w-full">
             {/* Top Stage Switcher + Real-Time Intelligence Network Status */}
             <div className="ps-arch-card p-2 sm:p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-              <div className="flex items-center gap-1 bg-[#F9F8F5] p-1 rounded-2xl border border-[#E7E4DC]">
+              <div className="flex flex-wrap items-center gap-1 bg-[#F9F8F5] p-1 rounded-2xl border border-[#E7E4DC]">
                 {([
                   { id: 'DISCUSSIONS', label: 'Community Discussions', icon: MessageSquare },
                   { id: 'WORKSPACE', label: 'My Workspace & Enquiries', icon: Briefcase }

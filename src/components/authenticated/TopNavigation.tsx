@@ -76,7 +76,7 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
 
   return (
     <header className="sticky top-3 z-40 mx-3 sm:mx-4 mt-3 mb-2 liquid-glass rounded-[24px] select-none transition-all duration-300 text-[#0F1523]">
-      <div className="max-w-[1600px] mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-6">
+      <div className="max-w-[1920px] mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-6">
         {/* Left: Mobile Menu Toggle + Brand Lockup */}
         <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           {onToggleMobileMenu && (
