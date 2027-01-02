@@ -1228,21 +1228,9 @@ export const CommunityForumView: React.FC<CommunityForumViewProps> = ({
         </div>
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="max-w-xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FCFBF3] text-[#A99137] border border-[#B49029]/30 text-xs font-bold font-mono uppercase tracking-wide mb-3">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#B49029]" />
-              <span>COMMUNITY Q&A, PEER ADVICE & LIVE AMAS</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#030508] font-display tracking-tight leading-tight">
-              Real Estate Intelligence &<br />
-              <span className="text-[#B49029]">Peer Discussions</span>
-            </h1>
-            <p className="text-xs sm:text-sm text-[#64748B] mt-2 max-w-lg leading-relaxed">
-              Ask, discuss, and get verified answers on Vaastu, slab casting, audits, RERA approvals and more from industry experts and the community.
-            </p>
-
-            {/* Search Community Bar (Replaces Add Question / Create Post Buttons) */}
-            <div className="pt-4 w-full max-w-lg relative">
+          <div className="max-w-xl w-full">
+            {/* Search Community Bar */}
+            <div className="w-full max-w-lg relative">
               <form
                 role="search"
                 onSubmit={(e) => {
@@ -1332,9 +1320,9 @@ export const CommunityForumView: React.FC<CommunityForumViewProps> = ({
                 </div>
               )}
 
-              {/* Secondary Community Creation Link */}
-              <div className="flex items-center gap-2 pt-2.5">
-                <span className="text-[11px] text-[#64748B]">Looking to launch a verified circle?</span>
+              {/* Highlighted Community Creation Callout */}
+              <div className="mt-3 inline-flex flex-wrap items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[#FCFBF3] border border-[#B49029]/45 shadow-xs">
+                <span className="text-xs font-semibold text-[#0F1523]">Looking to launch a verified circle?</span>
                 <button
                   type="button"
                   onClick={() => {
@@ -1345,9 +1333,9 @@ export const CommunityForumView: React.FC<CommunityForumViewProps> = ({
                       setShowModal('PROPOSE_COMMUNITY');
                     }
                   }}
-                  className="text-[11px] font-bold text-[#B49029] hover:text-[#A99137] hover:underline flex items-center gap-1 cursor-pointer transition-colors"
+                  className="text-xs font-bold px-2.5 py-1 rounded-lg bg-[#B49029] hover:bg-[#9D731B] text-white flex items-center gap-1.5 cursor-pointer transition-colors shadow-xs"
                 >
-                  <Users className="w-3 h-3" />
+                  <Users className="w-3.5 h-3.5" />
                   <span>+ Create Community</span>
                 </button>
               </div>
