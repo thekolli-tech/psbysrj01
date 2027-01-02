@@ -201,8 +201,7 @@ export const PublicRedditHome: React.FC<PublicRedditHomeProps> = ({
               userRole={currentUser?.role}
               onStartCommunity={() => {
                 if (!isLoggedIn) {
-                  setComposerMode('QUESTION');
-                  setComposerOpen(true);
+                  handleActionRequiringAuth('ask a question or create a post');
                 } else {
                   setComposerMode('QUESTION');
                   setComposerOpen(true);
@@ -453,7 +452,8 @@ export const PublicRedditHome: React.FC<PublicRedditHomeProps> = ({
                             onFollowAuthor={() => handleActionRequiringAuth('follow this profile')}
                             onOpenAuthorProfile={id => setProfileUserId(id)}
                             onBookmark={() => handleActionRequiringAuth('bookmark this question')}
-                            onShare={p => showToast(`Discussion shared: ${p.title}`)}
+                            onShare={() => handleActionRequiringAuth('share this question')}
+                            isGuest={!isLoggedIn}
                           />
                         );
                       }
@@ -468,7 +468,8 @@ export const PublicRedditHome: React.FC<PublicRedditHomeProps> = ({
                           onFollowAuthor={() => handleActionRequiringAuth('follow this profile')}
                           onOpenAuthorProfile={id => setProfileUserId(id)}
                           onBookmark={() => handleActionRequiringAuth('save this discussion')}
-                          onShare={p => showToast(`Discussion shared: ${p.title}`)}
+                          onShare={() => handleActionRequiringAuth('share this discussion')}
+                          isGuest={!isLoggedIn}
                         />
                       );
                     })}

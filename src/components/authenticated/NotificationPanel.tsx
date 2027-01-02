@@ -47,6 +47,13 @@ export const NotificationPanel: React.FC<NotificationPanelProps> = ({
     if (isOpen) {
       fetchNotifications();
     }
+    const handleLiveNotification = () => {
+      if (isOpen) {
+        fetchNotifications();
+      }
+    };
+    window.addEventListener('ps:notifications-updated', handleLiveNotification);
+    return () => window.removeEventListener('ps:notifications-updated', handleLiveNotification);
   }, [isOpen]);
 
   const handleMarkAllRead = async () => {

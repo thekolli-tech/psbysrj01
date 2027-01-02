@@ -26,6 +26,7 @@ interface QuestionCardProps {
   onBookmark?: (postId: string) => void;
   onShare?: (post: CommunityPost) => void;
   isBookmarked?: boolean;
+  isGuest?: boolean;
 }
 
 function formatRelativeTime(dateStr?: string): string {
@@ -51,7 +52,8 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
   onOpenAuthorProfile,
   onBookmark,
   onShare,
-  isBookmarked = false
+  isBookmarked = false,
+  isGuest = false
 }) => {
   const computedScore = (post.agreeCount ?? post.upvotes ?? 0) - (post.disagreeCount ?? 0);
   const [localVote, setLocalVote] = useState<number>(post.userVote || 0);
@@ -123,6 +125,10 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
 
   const handleShare = async (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (isGuest) {
+      if (onShare) onShare(post);
+      return;
+    }
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://psbysrj01.vercel.app';
     const shareUrl = communityPostShareUrl(origin, post.id);
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {

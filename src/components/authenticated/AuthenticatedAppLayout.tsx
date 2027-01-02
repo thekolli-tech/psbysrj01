@@ -68,14 +68,19 @@ export const AuthenticatedAppLayout: React.FC<AuthenticatedAppLayoutProps> = ({
       })
       .catch(() => {});
 
-    fetch('/api/notifications/unread-count')
-      .then(res => res.json())
-      .then(data => {
-        if (typeof data?.unreadCount === 'number') {
-          setUnreadNotifications(data.unreadCount);
-        }
-      })
-      .catch(() => {});
+    const refreshUnread = () => {
+      fetch('/api/notifications/unread-count')
+        .then(res => res.json())
+        .then(data => {
+          if (typeof data?.unreadCount === 'number') {
+            setUnreadNotifications(data.unreadCount);
+          }
+        })
+        .catch(() => {});
+    };
+    refreshUnread();
+    window.addEventListener('ps:notifications-updated', refreshUnread);
+    return () => window.removeEventListener('ps:notifications-updated', refreshUnread);
   }, []);
 
   const handleBookmarkToggle = async (postId: string) => {

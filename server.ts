@@ -2830,6 +2830,34 @@ app.post('/api/community/posts', requireAuth, requireUnrestricted, async (req: A
         postId: post.id,
         sourceId: post.id
       }).catch((err: any) => console.warn('[Property Studio Email] Post mention notification failed:', err));
+
+      if (post.communityId) {
+        (async () => {
+          try {
+            const memberIds = await getActiveCommunityMemberIds(post.communityId!);
+            const targets = memberIds.filter(id => id !== req.user.id).slice(0, 100);
+            const authorLabel = req.user.name || 'A member';
+            const isQuestion = post.postType === 'QUESTION';
+            for (const memberId of targets) {
+              await createNotification({
+                userId: memberId,
+                actorId: req.user.id,
+                actorName: authorLabel,
+                type: 'SYSTEM',
+                title: isQuestion ? 'New Question in Community' : 'New Post in Community',
+                message: `${authorLabel} posted "${post.title}"`,
+                linkUrl: `/?view=community&postId=${post.id}`
+              });
+              broadcastSseEvent('NOTIFICATION_CREATED', { userId: memberId, postId: post.id }, memberId);
+            }
+            if (targets.length > 0) {
+              recordActivity('notifications');
+            }
+          } catch (notifErr) {
+            console.warn('[Property Studio] Failed to notify community members of new post:', notifErr);
+          }
+        })();
+      }
     }
     recordActivity('posts');
     res.json({ success: true, post });

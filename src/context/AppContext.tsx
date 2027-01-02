@@ -681,6 +681,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           eventSource?.addEventListener(type, handleCommunityEvent);
         });
 
+        eventSource?.addEventListener('NOTIFICATION_CREATED', () => {
+          window.dispatchEvent(new CustomEvent('ps:notifications-updated'));
+        });
+
         eventSource.onerror = () => {
           eventSource?.close();
           if (!reconnectTimeout && !isDisposed) {
@@ -727,7 +731,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
     };
 
-    const interval = setInterval(syncAuthoritativeFeed, 30000);
+    const interval = setInterval(syncAuthoritativeFeed, 10000);
 
     const handleFocusSync = () => {
       if (document.visibilityState === 'visible') {

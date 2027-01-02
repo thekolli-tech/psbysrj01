@@ -443,6 +443,11 @@ export const DiscussionDetailView: React.FC<DiscussionDetailViewProps> = ({
 
   // Share Handler
   const handleShare = async () => {
+    if (!isLoggedIn) {
+      showToast('Please sign in to share discussions.');
+      onOpenLoginModal?.();
+      return;
+    }
     if (!post) return;
     const url = communityPostShareUrl(window.location.origin, post.id);
     if (!url) {
